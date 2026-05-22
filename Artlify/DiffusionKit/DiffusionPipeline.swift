@@ -1,6 +1,6 @@
 //
 //  DiffusionPipeline.swift
-//  Artlify / DiffusionKit
+//  MeteorShower / DiffusionKit
 //
 //  Loads a CoreML Stable Diffusion model from a known on-disk location
 //  and runs single-shot img2img passes for the M1 benchmark.
@@ -8,7 +8,7 @@
 //  Design notes (see ProjectDocument.md §6.3 and Roadmap.md M1):
 //
 //    * The model is NOT bundled in the app. It lives in
-//      ~/Library/Application Support/Artlify/Models/<modelName>/
+//      ~/Library/Application Support/MeteorShower/Models/<modelName>/
 //      The user is expected to drop a converted .mlmodelc bundle there
 //      (TextEncoder.mlmodelc, Unet.mlmodelc, VAEDecoder.mlmodelc,
 //       VAEEncoder.mlmodelc, vocab.json, merges.txt — see
@@ -61,7 +61,7 @@ public enum DiffusionError: Error, LocalizedError {
 
 public actor DiffusionPipeline {
 
-    private let log = Logger(subsystem: "com.biru.Artlify", category: "DiffusionKit")
+    private let log = Logger(subsystem: "com.angiebow.MeteorShower", category: "DiffusionKit")
 
     public let modelDirectory: URL
     public let computeUnits: MLComputeUnits
@@ -83,7 +83,7 @@ public actor DiffusionPipeline {
                                 create: true))
             ?? fm.homeDirectoryForCurrentUser.appending(path: "Library/Application Support")
         return base
-            .appending(path: "Artlify", directoryHint: .isDirectory)
+            .appending(path: "MeteorShower", directoryHint: .isDirectory)
             .appending(path: "Models", directoryHint: .isDirectory)
             .appending(path: modelName, directoryHint: .isDirectory)
     }

@@ -1,6 +1,6 @@
 //
 //  SongPickerView.swift
-//  Artlify / GameKit — universe-tune branch
+//  MeteorShower / GameKit — universe-tune branch
 //
 //  Full-screen overlay that lets the player choose a song before the
 //  game starts.  Two built-in cards + an Apple Music card; clicking

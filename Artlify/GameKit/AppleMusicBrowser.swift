@@ -1,6 +1,6 @@
 //
 //  AppleMusicBrowser.swift
-//  Artlify / GameKit — universe-tune branch
+//  MeteorShower / GameKit — universe-tune branch
 //
 //  Full-screen search UI for Apple Music catalog songs.
 //  TileSong.fromAppleMusic(_:) generates an 8th-note beat-grid tile pattern

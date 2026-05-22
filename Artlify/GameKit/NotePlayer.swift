@@ -1,6 +1,6 @@
 //
 //  NotePlayer.swift
-//  Artlify / GameKit — universe-tune branch
+//  MeteorShower / GameKit — universe-tune branch
 //
 //  AVAudioEngine + AVAudioUnitSampler (GM Grand Piano via the macOS
 //  system DLS soundfont) + a hall reverb.  Lives independently of

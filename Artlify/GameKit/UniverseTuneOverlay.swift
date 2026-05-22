@@ -1,6 +1,6 @@
 //
 //  UniverseTuneOverlay.swift
-//  Artlify / GameKit — universe-tune branch
+//  MeteorShower / GameKit — universe-tune branch
 //
 //  SwiftUI Canvas overlay that draws the falling tile game on top of
 //  the existing camera / particle / blob-box layers.  Repainted at

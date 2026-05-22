@@ -1,4 +1,4 @@
-# Roadmap — Artlify
+# Roadmap — MeteorShower
 
 > Living document. Update at least weekly. Each item lists **Priority** (P0=blocker, P1=must, P2=should, P3=nice), **Status**, **Dependencies**, and **Estimated effort** in engineer-days (ed). Effort is a coarse t-shirt-sized estimate, not a deadline.
 
@@ -27,7 +27,7 @@ Each milestone produces a **runnable, demoable build**. We do not start the next
 | ------------------------------------------------------------------------------------- | ------------- | ---------- | ------ |
 | Confirm `ml-stable-diffusion` Swift package minimum macOS version                     | resolved (1.1.1, macOS 13.1+) | — | — |
 | Verify Continuity Camera works headlessly (no user gesture each launch)               | resolved (notification-driven auto-switch + manual Reconnect button) | M0 | — |
-| Convert SD Turbo to CoreML and place it in `~/Library/Application Support/Artlify/Models/sd-turbo/` | resolved (user did the conversion, model loads) | M1 code | — |
+| Convert SD Turbo to CoreML and place it in `~/Library/Application Support/MeteorShower/Models/sd-turbo/` | resolved (user did the conversion, model loads) | M1 code | — |
 | Benchmark SD Turbo on M5 base: 512×512, fp16, 2 steps → measure FPS, latency, RAM     | **resolved — 512/ANE = 997 ms, 384/ANE = 660 ms (default in M4); below the ≥3 FPS target** (see ProjectDocument §13 #1) | M1 | — |
 | Confirm zero-copy path from CoreML output (`MLShapedArray`) → `MTLTexture`            | not started   | M3         | 0.5 ed |
 
@@ -133,7 +133,7 @@ Next 4 weeks (rough order, not committed dates):
 1. **M0 — Project skeleton + camera passthrough.** Goal: prove the boring path works end-to-end before touching ML.
 2. **M1 — Diffusion benchmark.** Goal: convert the central performance assumption into a measured number. **This is the highest-risk milestone.** If it fails, we change the model, the resolution, or the strategy *before* writing more code.
 3. **M2 — Vision integration.** Goal: parallel track to M1; the Vision pipeline is well-understood and low-risk.
-4. **M3 — Live loop + temporal blend.** Goal: the first build that actually feels like Artlify.
+4. **M3 — Live loop + temporal blend.** Goal: the first build that actually feels like MeteorShower.
 
 ---
 

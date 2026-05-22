@@ -1,6 +1,6 @@
 //
 //  ContentView.swift
-//  Artlify / AppShell — `particles` branch
+//  MeteorShower / AppShell — `particles` branch
 //
 //  This branch replaces the diffusion stylization pipeline with a
 //  classic interactive-installation surface: live camera passthrough,

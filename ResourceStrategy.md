@@ -1,4 +1,4 @@
-# Artlify — Resources & Technical Strategy
+# MeteorShower — Resources & Technical Strategy
 
 ---
 

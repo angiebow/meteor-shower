@@ -1,6 +1,6 @@
 //
 //  AsciiAtlas.swift
-//  Artlify / RenderKit
+//  MeteorShower / RenderKit
 //
 //  Builds a single-row glyph-strip MTLTexture (R8) from a fixed ASCII
 //  ramp ordered sparsest → densest. The Ascii.metal fragment shader

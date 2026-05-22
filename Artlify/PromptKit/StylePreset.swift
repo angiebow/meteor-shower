@@ -1,6 +1,6 @@
 //
 //  StylePreset.swift
-//  Artlify / PromptKit
+//  MeteorShower / PromptKit
 //
 //  A small curated library of style presets for v1. Each preset is a
 //  base prompt + suggested defaults for the diffusion strength and

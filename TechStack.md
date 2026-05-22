@@ -1,4 +1,4 @@
-# Artlify — Tech Stack (universe-tune branch)
+# MeteorShower — Tech Stack (universe-tune branch)
 
 ## Platform & Language
 
@@ -91,7 +91,7 @@ com.apple.security.files.user-selected.read-only
 
 ```
 ┌────────────────────────────────────────────────────────────────────┐
-│                    ArtlifyApp  (SwiftUI @main)                     │
+│                    MeteorShowerApp  (SwiftUI @main)                     │
 │                          ContentView                               │
 │    ZStack: camera → particles → blobs → game tiles → HUD          │
 └──┬──────────┬──────────┬──────────┬──────────┬─────────────────────┘

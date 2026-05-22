@@ -1,6 +1,6 @@
 //
 //  TileSong.swift
-//  Artlify / GameKit — universe-tune branch
+//  MeteorShower / GameKit — universe-tune branch
 //
 //  Data model for a falling-tile song.  One NoteEvent = one tile.
 //  Each TileSong carries its own lane→MIDI mapping and per-lane colours

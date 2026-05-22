@@ -1,6 +1,6 @@
 //
 //  AudioReactor.swift
-//  Artlify / AudioKit
+//  MeteorShower / AudioKit
 //
 //  Listens to the system microphone via AVAudioEngine and publishes a
 //  smoothed (low / mid / high / level / pan) snapshot at audio-rate.
@@ -52,7 +52,7 @@ nonisolated public struct AudioFrame: Equatable, Sendable {
 @Observable
 nonisolated public final class AudioReactor: @unchecked Sendable {
 
-    private let log = Logger(subsystem: "com.biru.Artlify", category: "AudioKit")
+    private let log = Logger(subsystem: "com.angiebow.MeteorShower", category: "AudioKit")
 
     // ---- Public state read by the renderer / UI on the main thread.
     public private(set) var latest: AudioFrame = .zero
@@ -69,7 +69,7 @@ nonisolated public final class AudioReactor: @unchecked Sendable {
 
     // ---- Private engine state.
     private let engine = AVAudioEngine()
-    private let analyzeQueue = DispatchQueue(label: "com.biru.Artlify.audio.analyze",
+    private let analyzeQueue = DispatchQueue(label: "com.angiebow.MeteorShower.audio.analyze",
                                              qos: .userInitiated)
 
     // FFT scratch — allocated once.

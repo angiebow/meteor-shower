@@ -1,6 +1,6 @@
 //
 //  ParticleField.swift
-//  Artlify / ParticleKit
+//  MeteorShower / ParticleKit
 //
 //  Owns the per-installation particle simulation: the GPU buffer, the
 //  Metal compute + render pipeline states, and the user-facing knobs.
@@ -59,7 +59,7 @@ struct ParticleUniforms {
 @Observable
 public final class ParticleField {
 
-    private let log = Logger(subsystem: "com.biru.Artlify", category: "ParticleKit")
+    private let log = Logger(subsystem: "com.angiebow.MeteorShower", category: "ParticleKit")
 
     // ---- User knobs (read once per frame inside CameraMetalRenderer.draw)
     public var enabled: Bool      = true

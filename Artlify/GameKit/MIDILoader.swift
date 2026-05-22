@@ -1,6 +1,6 @@
 //
 //  MIDILoader.swift
-//  Artlify / GameKit — universe-tune branch
+//  MeteorShower / GameKit — universe-tune branch
 //
 //  Reads a Standard MIDI File (.mid / Format 0 or 1) from the app bundle.
 //

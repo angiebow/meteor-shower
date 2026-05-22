@@ -1,6 +1,6 @@
 //
 //  VisionProcessor.swift
-//  Artlify / VisionKit
+//  MeteorShower / VisionKit
 //
 //  Wraps Vision's person-segmentation and body-pose requests behind a
 //  Swift actor. One CVPixelBuffer in → one VisionFrame out.
@@ -28,7 +28,7 @@ import OSLog
 
 public actor VisionProcessor {
 
-    private let log = Logger(subsystem: "com.biru.Artlify", category: "VisionKit")
+    private let log = Logger(subsystem: "com.angiebow.MeteorShower", category: "VisionKit")
 
     private let segmentationRequest: VNGeneratePersonSegmentationRequest
     private let poseRequest: VNDetectHumanBodyPoseRequest

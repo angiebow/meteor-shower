@@ -1,6 +1,6 @@
 //
 //  CameraCapture.swift
-//  Artlify / CaptureKit
+//  MeteorShower / CaptureKit
 //
 //  Wraps AVCaptureSession and exposes the latest video frame as an
 //  AsyncStream<CVPixelBuffer>. Designed for "latest-frame-wins":
@@ -47,9 +47,9 @@ public struct CameraDeviceInfo: Sendable, Identifiable, Hashable {
 /// can touch internal state without crossing actor boundaries.
 nonisolated public final class CameraCapture: NSObject, @unchecked Sendable {
 
-    private let log = Logger(subsystem: "com.biru.Artlify", category: "CameraCapture")
-    private let sessionQueue = DispatchQueue(label: "com.biru.Artlify.CameraCapture.session")
-    private let sampleQueue  = DispatchQueue(label: "com.biru.Artlify.CameraCapture.samples")
+    private let log = Logger(subsystem: "com.angiebow.MeteorShower", category: "CameraCapture")
+    private let sessionQueue = DispatchQueue(label: "com.angiebow.MeteorShower.CameraCapture.session")
+    private let sampleQueue  = DispatchQueue(label: "com.angiebow.MeteorShower.CameraCapture.samples")
 
     private let session = AVCaptureSession()
     private let output = AVCaptureVideoDataOutput()

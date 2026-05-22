@@ -1,4 +1,4 @@
-# Artlify — Real-Time Generative Art From iPhone Camera (macOS)
+# MeteorShower — Real-Time Generative Art From iPhone Camera (macOS)
 
 > Status: Technical planning v1
 > Target hardware: MacBook Pro M5 (base chip), 24 GB unified memory, 10‑core GPU
@@ -8,7 +8,7 @@
 
 ## 1. Vision (Concrete)
 
-Artlify turns a person standing in front of an iPhone camera into a continuously evolving piece of generative artwork, displayed on a Mac, with **no cloud dependency** and using only **pre-trained, off-the-shelf models** running locally on Apple Silicon.
+MeteorShower turns a person standing in front of an iPhone camera into a continuously evolving piece of generative artwork, displayed on a Mac, with **no cloud dependency** and using only **pre-trained, off-the-shelf models** running locally on Apple Silicon.
 
 The minimum experience that defines "done" for v1:
 
@@ -213,7 +213,7 @@ User-supplied base prompt is concatenated with these modifiers. **No LLM, no emb
 | SDXL Turbo (optional, v1.1)        | `apple/ml-stable-diffusion`  | ~6 GB               | Higher quality, slower; evaluate later |
 | Vision person seg / pose           | Built into macOS             | 0                   | No ship cost                           |
 
-Models are **downloaded on first launch** from Hugging Face into `~/Library/Application Support/Artlify/Models/` with a SHA256 check pinned in a `Models.lock` JSON, **not** bundled in the app. This keeps the binary small, makes model updates easy, and avoids licensing surprises in distribution.
+Models are **downloaded on first launch** from Hugging Face into `~/Library/Application Support/MeteorShower/Models/` with a SHA256 check pinned in a `Models.lock` JSON, **not** bundled in the app. This keeps the binary small, makes model updates easy, and avoids licensing surprises in distribution.
 
 ---
 

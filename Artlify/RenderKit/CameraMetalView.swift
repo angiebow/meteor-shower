@@ -1,6 +1,6 @@
 //
 //  CameraMetalView.swift
-//  Artlify / RenderKit
+//  MeteorShower / RenderKit
 //
 //  NSViewRepresentable that wires CameraMetalRenderer to an MTKView,
 //  so SwiftUI can render the live camera passthrough.

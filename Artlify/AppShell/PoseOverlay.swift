@@ -1,6 +1,6 @@
 //
 //  PoseOverlay.swift
-//  Artlify / AppShell
+//  MeteorShower / AppShell
 //
 //  Lightweight SwiftUI Canvas overlay that draws Vision body-pose
 //  joints + a wireframe skeleton on top of the camera view. Purely

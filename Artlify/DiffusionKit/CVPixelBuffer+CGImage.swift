@@ -1,6 +1,6 @@
 //
 //  CVPixelBuffer+CGImage.swift
-//  Artlify / DiffusionKit
+//  MeteorShower / DiffusionKit
 //
 //  Lightweight pixel-buffer → CGImage helper used to feed CaptureKit
 //  frames into the diffusion pipeline. We allocate a small CIContext

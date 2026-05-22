@@ -1,4 +1,4 @@
-# Engineering Journal — Artlify
+# Engineering Journal — MeteorShower
 
 > Chronological log of every non-trivial decision, experiment, and lesson learned.
 > Append new entries to the **top**. Never edit past entries; correct them with a follow-up entry.
@@ -543,8 +543,8 @@ Move on to M4 (PromptKit + UI polish) on top of this baseline.
 **Decision / change:**
 Built the prompt-side of the system. New module:
 
-- `Artlify/PromptKit/StylePreset.swift` — `StylePreset { id, name, symbol, basePrompt, suggestedSteps, suggestedStrength }`. Curated 8-preset library: oil paint, watercolor, ink wash, pixel art, comic ink, neon noir, low-poly, charcoal. Each preset's `suggestedSteps` and `suggestedStrength` are applied when the user picks it, so a single click gives a coherent, tested look — no need to re-tune sliders for every style.
-- `Artlify/PromptKit/PromptComposer.swift` — `@MainActor` class that produces `PromptComposition { prompt, poseHint, motionHint, suggestedStrength }` from `(StylePreset, userExtras, VisionFrame?)`. 100 % deterministic, no LLM.
+- `MeteorShower/PromptKit/StylePreset.swift` — `StylePreset { id, name, symbol, basePrompt, suggestedSteps, suggestedStrength }`. Curated 8-preset library: oil paint, watercolor, ink wash, pixel art, comic ink, neon noir, low-poly, charcoal. Each preset's `suggestedSteps` and `suggestedStrength` are applied when the user picks it, so a single click gives a coherent, tested look — no need to re-tune sliders for every style.
+- `MeteorShower/PromptKit/PromptComposer.swift` — `@MainActor` class that produces `PromptComposition { prompt, poseHint, motionHint, suggestedStrength }` from `(StylePreset, userExtras, VisionFrame?)`. 100 % deterministic, no LLM.
 
 Modifier rules (cheap, hand-tuned, all gated by joint-confidence ≥ 0.4):
 
@@ -604,7 +604,7 @@ Run M4 by:
 **Decision / change:**
 Added two segmented pickers under the live controls so the user can A/B the diffusion-perf levers from `Roadmap.md` P1 *without* a rebuild:
 
-1. **Resolution** — `512×512` / `384×384`. Picks a sibling model directory (`sd-turbo` vs `sd-turbo-384`) under `Application Support/Artlify/Models/`. Affects the side length we resize the camera frame to before handing it to the encoder.
+1. **Resolution** — `512×512` / `384×384`. Picks a sibling model directory (`sd-turbo` vs `sd-turbo-384`) under `Application Support/MeteorShower/Models/`. Affects the side length we resize the camera frame to before handing it to the encoder.
 2. **Compute** — `CPU + ANE` / `CPU + GPU` / `All (auto)`. Maps to `MLComputeUnits.cpuAndNeuralEngine` / `.cpuAndGPU` / `.all`.
 
 Implementation:
@@ -638,7 +638,7 @@ Each result is one HUD line. Whichever combination wins, we keep — and the M4 
     --latent-h 48 --latent-w 48 \
     -o ./out-384
   # then: cp -R out-384/Resources/* \
-  #   ~/Library/Containers/com.biru.Artlify/Data/Library/Application\ Support/Artlify/Models/sd-turbo-384/
+  #   ~/Library/Containers/com.biru.MeteorShower/Data/Library/Application\ Support/MeteorShower/Models/sd-turbo-384/
   ```
 
   If the user picks 384×384 without that directory present, `Load model` fails with our existing `DiffusionError.modelDirectoryMissing`, which the HUD already surfaces. No crash.
@@ -653,18 +653,18 @@ Run the 4 A/Bs (`{512, 384} × {ANE, GPU}`), record the four `live: <ms>` number
 ## 2026-05-11 — M3 shipped: live diffusion loop + temporal blend + person composite
 
 **Decision / change:**
-Built the first version that "feels like Artlify": camera draws at 60 Hz, the diffusion pipeline runs continuously off the latest frame, and the renderer composites the stylized layer over the live camera using the Vision person mask.
+Built the first version that "feels like MeteorShower": camera draws at 60 Hz, the diffusion pipeline runs continuously off the latest frame, and the renderer composites the stylized layer over the live camera using the Vision person mask.
 
 New / changed code:
 
-- `Artlify/RenderKit/Composite.metal` — new fragment shader `composite_fragment`. Inputs: camera (BGRA), `aiPrev` + `aiNext` (RGBA), mask (R8), and a `CompositeUniforms` constant buffer `{ blend_t, style_strength, mask_enabled, mask_softness }`. The shader does `lerp(aiPrev, aiNext, blend_t)` for the temporal blend, then `lerp(camera, ai, alpha)` where `alpha = style_strength * (mask_enabled ? mask_alpha * softness : 1)`.
-- `Artlify/RenderKit/CameraMetalRenderer.swift` — extended substantially:
+- `MeteorShower/RenderKit/Composite.metal` — new fragment shader `composite_fragment`. Inputs: camera (BGRA), `aiPrev` + `aiNext` (RGBA), mask (R8), and a `CompositeUniforms` constant buffer `{ blend_t, style_strength, mask_enabled, mask_softness }`. The shader does `lerp(aiPrev, aiNext, blend_t)` for the temporal blend, then `lerp(camera, ai, alpha)` where `alpha = style_strength * (mask_enabled ? mask_alpha * softness : 1)`.
+- `MeteorShower/RenderKit/CameraMetalRenderer.swift` — extended substantially:
   - Holds `aiPrev`, `aiNext`, `personMaskTexture` slots in addition to the camera texture.
   - `submitStylized(_ cgImage:)` rotates `aiNext → aiPrev`, uploads the new CGImage as an `rgba8Unorm` texture (one-shot CGContext blit; no MTKTextureLoader to avoid its `URL`-only convenience overload).
   - `submitMask(_ pixelBuffer:)` binds the Vision mask via `CVMetalTextureCache` as an `r8Unorm` texture.
   - `compositeEnabled`, `styleStrength`, `maskEnabled`, `maskSoftness` knobs surface through to the uniforms each draw.
   - `styleCycleSeconds` is an EMA of the inter-arrival time of stylized submits (default 1 s). `blend_t` for each frame is `clamp(elapsed_since_last_stylized / styleCycleSeconds, 0, 1)`. So with our measured ~1 FPS diffusion the blend smoothly fades from prev → next over ~1 s and reaches "fully next" right around the time the next stylized frame lands.
-- `Artlify/AppShell/LiveDiffusionDriver.swift` — new `@MainActor @Observable` driver. Loop: snapshot `session.latestPixelBuffer` → `PixelBufferToCGImage.makeCGImage(_:resizedTo: 512×512)` → `pipeline.generate(...)` → `renderer.submitStylized(...)`. Strict latest-frame-wins: while `generate` is in flight, new camera frames just overwrite the slot we'll read next. Reads prompt/steps/strength from a `DiffusionBenchmark` settings object so the existing UI controls drive both modes. Maintains an EMA of pass time + a 2 s "stall" detector that flips status without crashing the loop.
+- `MeteorShower/AppShell/LiveDiffusionDriver.swift` — new `@MainActor @Observable` driver. Loop: snapshot `session.latestPixelBuffer` → `PixelBufferToCGImage.makeCGImage(_:resizedTo: 512×512)` → `pipeline.generate(...)` → `renderer.submitStylized(...)`. Strict latest-frame-wins: while `generate` is in flight, new camera frames just overwrite the slot we'll read next. Reads prompt/steps/strength from a `DiffusionBenchmark` settings object so the existing UI controls drive both modes. Maintains an EMA of pass time + a 2 s "stall" detector that flips status without crashing the loop.
 - `DiffusionBenchmark.pipeline` lifted from `private` to module-internal so the live driver can share the same loaded model — no double model load, no duplicate ~3 GB allocation.
 - `ContentView`:
   - Owns the `LiveDiffusionDriver` (lazily constructed in `onAppear`).
@@ -737,10 +737,10 @@ After M2 lands and we know Vision's cost, decide whether to attempt the 384×384
 **Decision / change:**
 Built the Vision pipeline end-to-end behind the same actor + @Observable pattern we used for diffusion:
 
-- `Artlify/VisionKit/VisionFrame.swift` — Sendable value type carrying the segmentation mask (`CVPixelBuffer?`, `OneComponent8`), an array of `VisionJoint { id, point, confidence }`, processing time, source dimensions, and timestamp. Marked `@unchecked Sendable` because `CVPixelBuffer` does not declare Sendable conformance — same exception we took for `CameraCapture`.
-- `Artlify/VisionKit/VisionProcessor.swift` — Swift `actor` wrapping one `VNGeneratePersonSegmentationRequest` (quality `.balanced`, `OneComponent8` output) and one `VNDetectHumanBodyPoseRequest`. Both run inside a single `VNImageRequestHandler.perform([...])` call so they share image-decoding work. Joints below confidence 0.2 are dropped at the boundary.
-- `Artlify/AppShell/VisionSession.swift` — `@MainActor @Observable` driver. Polls `CameraSession.latestPixelBuffer` at a target cadence (default 15 Hz, configurable), runs one pass at a time (re-entrancy is gated by the actor), maintains an EMA of processing time, exposes `latestFrame` for the UI.
-- `Artlify/AppShell/PoseOverlay.swift` — SwiftUI `Canvas` overlay that draws the skeleton (16 hand-listed bones) + joint dots in normalized → view coordinates with a Y flip and aspect-fill compensation that mirrors the Metal renderer.
+- `MeteorShower/VisionKit/VisionFrame.swift` — Sendable value type carrying the segmentation mask (`CVPixelBuffer?`, `OneComponent8`), an array of `VisionJoint { id, point, confidence }`, processing time, source dimensions, and timestamp. Marked `@unchecked Sendable` because `CVPixelBuffer` does not declare Sendable conformance — same exception we took for `CameraCapture`.
+- `MeteorShower/VisionKit/VisionProcessor.swift` — Swift `actor` wrapping one `VNGeneratePersonSegmentationRequest` (quality `.balanced`, `OneComponent8` output) and one `VNDetectHumanBodyPoseRequest`. Both run inside a single `VNImageRequestHandler.perform([...])` call so they share image-decoding work. Joints below confidence 0.2 are dropped at the boundary.
+- `MeteorShower/AppShell/VisionSession.swift` — `@MainActor @Observable` driver. Polls `CameraSession.latestPixelBuffer` at a target cadence (default 15 Hz, configurable), runs one pass at a time (re-entrancy is gated by the actor), maintains an EMA of processing time, exposes `latestFrame` for the UI.
+- `MeteorShower/AppShell/PoseOverlay.swift` — SwiftUI `Canvas` overlay that draws the skeleton (16 hand-listed bones) + joint dots in normalized → view coordinates with a Y flip and aspect-fill compensation that mirrors the Metal renderer.
 - `ContentView` now owns a `VisionSession`, starts it in `onAppear`, draws the overlay (toggleable from the HUD via a "Vision" button), and adds a status line: `vision: <ms> (<Hz>) · <N> joints · mask: yes/no`.
 
 `xcodebuild build` is green with **zero warnings**.
@@ -777,7 +777,7 @@ Root cause: `PixelBufferToCGImage.makeCGImage(...)` was producing the resized im
 
 Fix: rewrote the helper to (1) center-crop the source `CIImage` to a square in source pixel space, (2) materialize that square as a `CGImage` via `CIContext.createCGImage`, then (3) draw it into a fixed-size `CGContext` of exactly `Int(size.width) × Int(size.height)`. The output dimensions are now guaranteed integer-exact, regardless of source resolution or aspect ratio.
 
-Also confirmed during debugging that the user's bundle is sandboxed at `~/Library/Containers/com.biru.Artlify/Data/Library/Application Support/Artlify/Models/sd-turbo/` (not the unsandboxed `~/Library/Application Support/...`). This is correct and intentional — `FileManager.url(for: .applicationSupportDirectory, ...)` from a sandboxed app already resolves to the container path, so `DiffusionPipeline.defaultModelDirectory()` and `revealModelFolder()` both already point at the right place. No code change needed there; just documenting it so future-us doesn't get confused.
+Also confirmed during debugging that the user's bundle is sandboxed at `~/Library/Containers/com.biru.MeteorShower/Data/Library/Application Support/MeteorShower/Models/sd-turbo/` (not the unsandboxed `~/Library/Application Support/...`). This is correct and intentional — `FileManager.url(for: .applicationSupportDirectory, ...)` from a sandboxed app already resolves to the container path, so `DiffusionPipeline.defaultModelDirectory()` and `revealModelFolder()` both already point at the right place. No code change needed there; just documenting it so future-us doesn't get confused.
 
 **Reason:**
 M1 cannot be verified without a successful encoder pass. The shape-mismatch was masking whatever the actual diffusion timing looks like.
@@ -798,8 +798,8 @@ Re-run **Load model → Stylize current frame**. Expect a stylized 512×512 imag
 Wired up the diffusion path end-to-end at the code level. Specifically:
 
 - Added SwiftPM dependency on `https://github.com/apple/ml-stable-diffusion` pinned to `1.1.0+` (resolved 1.1.1, pulled `swift-argument-parser` 1.7.1 transitively). Edited `project.pbxproj` directly (added `XCRemoteSwiftPackageReference`, `XCSwiftPackageProductDependency`, target `packageProductDependencies`, project `packageReferences`, and a `PBXBuildFile` linking the `StableDiffusion` product into the Frameworks build phase).
-- New module `Artlify/DiffusionKit/`:
-  - `DiffusionPipeline.swift` — Swift `actor` wrapping `StableDiffusionPipeline`. Loads a model bundle from `~/Library/Application Support/Artlify/Models/sd-turbo/`, runs single-shot img2img passes with `guidanceScale = 0` (SD Turbo is trained without classifier-free guidance — using non-zero CFG produces garbage), `dpmSolverMultistepScheduler`, `reduceMemory: true`, `disableSafety: true`. Returns the `CGImage` plus a `DiffusionRunStats` value with wall-clock timing.
+- New module `MeteorShower/DiffusionKit/`:
+  - `DiffusionPipeline.swift` — Swift `actor` wrapping `StableDiffusionPipeline`. Loads a model bundle from `~/Library/Application Support/MeteorShower/Models/sd-turbo/`, runs single-shot img2img passes with `guidanceScale = 0` (SD Turbo is trained without classifier-free guidance — using non-zero CFG produces garbage), `dpmSolverMultistepScheduler`, `reduceMemory: true`, `disableSafety: true`. Returns the `CGImage` plus a `DiffusionRunStats` value with wall-clock timing.
   - `CVPixelBuffer+CGImage.swift` — Reusable `CIContext` (Metal-backed when possible) for camera frame → square 512×512 `CGImage` with center-crop.
 - New `AppShell/DiffusionBenchmark.swift` — `@MainActor @Observable` controller exposing `load`, `run(using:)`, prompt/steps/strength state, and a `revealModelFolder()` that opens Finder at the expected path.
 - `ContentView` gained a benchmark panel: result thumbnail (220×220), prompt text field, steps stepper (1–8), strength slider (0.1–0.95), Load/Stylize buttons, and a status line showing `img2img: <ms> (<FPS>) · <steps> steps`.
@@ -818,7 +818,7 @@ The pipeline is a Swift `actor` so a second `generate` call cannot interleave wi
 - Locked the design choice: **SD Turbo only** for v1 (CFG=0, dpm-solver, 2 steps default). SDXL Turbo and ControlNet remain in `Roadmap.md` "Post-v1 / Conditional".
 
 **Follow-up:**
-To actually run the benchmark, the team needs to convert SD Turbo to CoreML once and drop the resulting `.mlmodelc` bundle (plus `vocab.json`, `merges.txt`) into `~/Library/Application Support/Artlify/Models/sd-turbo/`. The conversion is a one-time Python step from `apple/ml-stable-diffusion`:
+To actually run the benchmark, the team needs to convert SD Turbo to CoreML once and drop the resulting `.mlmodelc` bundle (plus `vocab.json`, `merges.txt`) into `~/Library/Application Support/MeteorShower/Models/sd-turbo/`. The conversion is a one-time Python step from `apple/ml-stable-diffusion`:
 
 ```bash
 # in a Python venv with apple/ml-stable-diffusion installed
@@ -829,7 +829,7 @@ python -m python_coreml_stable_diffusion.torch2coreml \
   --bundle-resources-for-swift-cli \
   --attention-implementation SPLIT_EINSUM \
   -o ./out
-# then: cp -R out/Resources/* ~/Library/Application\ Support/Artlify/Models/sd-turbo/
+# then: cp -R out/Resources/* ~/Library/Application\ Support/MeteorShower/Models/sd-turbo/
 ```
 
 Once installed, click **Load model** → wait for "model loaded" → click **Stylize current frame** and read the FPS. If it lands in the 3–6 FPS band predicted in `ProjectDocument.md` §3, M1 is verified and we proceed to M2 (Vision integration). If it lands below 2 FPS, fall back to 384×384 or an LCM-distilled variant before any further UX work, as `Roadmap.md` already calls out.
@@ -841,22 +841,22 @@ Once installed, click **Load model** → wait for "model loaded" → click **Sty
 **Decision / change:**
 Implemented and built the M0 skeleton end-to-end. New code:
 
-- `Artlify/CaptureKit/CameraCapture.swift` — nonisolated `CameraCapture` class that wraps `AVCaptureSession`, prefers `.continuityCamera` device type, and exposes frames via `AsyncStream<CVPixelBuffer>` with `.bufferingNewest(1)` (latest-frame-wins, no queue growth).
-- `Artlify/RenderKit/Passthrough.metal` — full-screen-triangle vertex + texture-sample fragment shader.
-- `Artlify/RenderKit/CameraMetalRenderer.swift` — `MTKViewDelegate`, owns a `CVMetalTextureCache`, blits the latest camera frame to the drawable, logs render FPS once per second.
-- `Artlify/RenderKit/CameraMetalView.swift` — `NSViewRepresentable` wiring the renderer into SwiftUI.
-- `Artlify/AppShell/CameraSession.swift` — `@MainActor @Observable` glue that runs the pump task and tracks first-frame latency.
+- `MeteorShower/CaptureKit/CameraCapture.swift` — nonisolated `CameraCapture` class that wraps `AVCaptureSession`, prefers `.continuityCamera` device type, and exposes frames via `AsyncStream<CVPixelBuffer>` with `.bufferingNewest(1)` (latest-frame-wins, no queue growth).
+- `MeteorShower/RenderKit/Passthrough.metal` — full-screen-triangle vertex + texture-sample fragment shader.
+- `MeteorShower/RenderKit/CameraMetalRenderer.swift` — `MTKViewDelegate`, owns a `CVMetalTextureCache`, blits the latest camera frame to the drawable, logs render FPS once per second.
+- `MeteorShower/RenderKit/CameraMetalView.swift` — `NSViewRepresentable` wiring the renderer into SwiftUI.
+- `MeteorShower/AppShell/CameraSession.swift` — `@MainActor @Observable` glue that runs the pump task and tracks first-frame latency.
 - Rewrote `ContentView.swift` to display the live feed with a small status HUD.
-- Added `Artlify/Artlify.entitlements` (sandbox + `com.apple.security.device.camera` + network client for future model downloads) and wired it via `CODE_SIGN_ENTITLEMENTS` in both build configurations.
+- Added `MeteorShower/MeteorShower.entitlements` (sandbox + `com.apple.security.device.camera` + network client for future model downloads) and wired it via `CODE_SIGN_ENTITLEMENTS` in both build configurations.
 - Added `INFOPLIST_KEY_NSCameraUsageDescription` to both build configurations.
 
-`xcodebuild -scheme Artlify -configuration Debug build` is green with **zero warnings**.
+`xcodebuild -scheme MeteorShower -configuration Debug build` is green with **zero warnings**.
 
 **Reason:**
 M0 is the cheapest possible end-to-end slice: camera in → screen out. Getting it green before touching ML eliminates an entire class of integration risk (entitlements, sandbox, Continuity-Camera device selection, Metal pipeline, MainActor-default-isolation friction) while the codebase is still tiny.
 
 **Impact:**
-- Validated the project structure (one Xcode target, `PBXFileSystemSynchronizedRootGroup` auto-picks files added under `Artlify/`, no pbxproj edits needed for new source files — only for build settings).
+- Validated the project structure (one Xcode target, `PBXFileSystemSynchronizedRootGroup` auto-picks files added under `MeteorShower/`, no pbxproj edits needed for new source files — only for build settings).
 - Confirmed the Swift-6-clean concurrency story under `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`: anything touched from background queues (delegate callbacks, AVFoundation state) lives on a class declared `nonisolated final class`, with the conformance extension also marked `nonisolated`. Recorded for future modules.
 - The `RenderKit` Metal pipeline already uses a single-texture slot, which is the exact shape the temporal blender will extend in M3 (it just needs `aiPrev`/`aiNext` slots and a different fragment shader).
 - `FrameRouter` as a separate actor (planned in §4 of `ProjectDocument.md`) turned out to be redundant — `AsyncStream.bufferingNewest(1)` already enforces "latest-frame-wins" at the language level. Removed from the roadmap rather than building dead code.

@@ -1,6 +1,6 @@
 //
 //  VisionSession.swift
-//  Artlify / AppShell
+//  MeteorShower / AppShell
 //
 //  Glue object that runs VisionProcessor at a throttled cadence on
 //  whatever the latest camera frame happens to be. Latest-frame-wins:
@@ -29,7 +29,7 @@ final class VisionSession {
         case failed(String)
     }
 
-    private let log = Logger(subsystem: "com.biru.Artlify", category: "AppShell")
+    private let log = Logger(subsystem: "com.angiebow.MeteorShower", category: "AppShell")
     private let processor = VisionProcessor()
 
     /// Target processing cadence. Default 30 Hz.

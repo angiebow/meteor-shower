@@ -1,6 +1,6 @@
 //
 //  PromptComposer.swift
-//  Artlify / PromptKit
+//  MeteorShower / PromptKit
 //
 //  Builds the live prompt the diffusion pipeline actually sees by
 //  combining:

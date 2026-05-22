@@ -1,6 +1,6 @@
 //
 //  BlobBoxes.swift
-//  Artlify / AppShell — `particles` branch
+//  MeteorShower / AppShell — `particles` branch
 //
 //  Blob-tracking overlay: each tracked body region (= one pose joint
 //  used as a cheap blob proxy) gets a small bounding box that flashes

@@ -1,6 +1,6 @@
 //
 //  LiveDiffusionDriver.swift
-//  Artlify / AppShell
+//  MeteorShower / AppShell
 //
 //  M3 driver: continuously runs DiffusionPipeline.generate against
 //  the latest CameraSession frame, pushes each result into the
@@ -32,7 +32,7 @@ final class LiveDiffusionDriver {
         case failed(String)
     }
 
-    private let log = Logger(subsystem: "com.biru.Artlify", category: "LiveDiffusion")
+    private let log = Logger(subsystem: "com.angiebow.MeteorShower", category: "LiveDiffusion")
 
     private let renderer: CameraMetalRenderer
 

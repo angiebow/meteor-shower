@@ -1,6 +1,6 @@
 //
 //  CameraSession.swift
-//  Artlify / AppShell
+//  MeteorShower / AppShell
 //
 //  Glue object owned by the SwiftUI view. Holds the renderer + capture,
 //  pumps frames from the AsyncStream into the renderer, and exposes
@@ -23,7 +23,7 @@ final class CameraSession {
         case failed(String)
     }
 
-    private let log = Logger(subsystem: "com.biru.Artlify", category: "AppShell")
+    private let log = Logger(subsystem: "com.angiebow.MeteorShower", category: "AppShell")
 
     let renderer: CameraMetalRenderer
     private let capture = CameraCapture()

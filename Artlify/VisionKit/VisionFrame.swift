@@ -1,6 +1,6 @@
 //
 //  VisionFrame.swift
-//  Artlify / VisionKit
+//  MeteorShower / VisionKit
 //
 //  Output of one VisionProcessor pass. All coordinates are normalized
 //  (0…1) in Vision's coordinate system: origin at bottom-left, x right,

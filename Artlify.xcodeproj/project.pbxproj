@@ -11,7 +11,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		4ED05C942FB172FB006B5EB1 /* Artlify.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Artlify.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4ED05C942FB172FB006B5EB1 /* MeteorShower.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MeteorShower.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -45,7 +45,7 @@
 		4ED05C952FB172FB006B5EB1 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				4ED05C942FB172FB006B5EB1 /* Artlify.app */,
+				4ED05C942FB172FB006B5EB1 /* MeteorShower.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -53,9 +53,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		4ED05C932FB172FB006B5EB1 /* Artlify */ = {
+		4ED05C932FB172FB006B5EB1 /* MeteorShower */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 4ED05C9F2FB172FC006B5EB1 /* Build configuration list for PBXNativeTarget "Artlify" */;
+			buildConfigurationList = 4ED05C9F2FB172FC006B5EB1 /* Build configuration list for PBXNativeTarget "MeteorShower" */;
 			buildPhases = (
 				4ED05C902FB172FB006B5EB1 /* Sources */,
 				4ED05C912FB172FB006B5EB1 /* Frameworks */,
@@ -68,12 +68,12 @@
 			fileSystemSynchronizedGroups = (
 				4ED05C962FB172FB006B5EB1 /* Artlify */,
 			);
-			name = Artlify;
+			name = MeteorShower;
 			packageProductDependencies = (
 				AA01000000000000000000B1 /* StableDiffusion */,
 			);
-			productName = Artlify;
-			productReference = 4ED05C942FB172FB006B5EB1 /* Artlify.app */;
+			productName = MeteorShower;
+			productReference = 4ED05C942FB172FB006B5EB1 /* MeteorShower.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -108,7 +108,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				4ED05C932FB172FB006B5EB1 /* Artlify */,
+				4ED05C932FB172FB006B5EB1 /* MeteorShower */,
 			);
 		};
 /* End PBXProject section */
@@ -259,7 +259,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Artlify/Artlify.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Artlify/MeteorShower.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
@@ -269,17 +269,17 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Artlify searches Apple Music to generate a tile game from any song in the catalog.";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Artlify uses the camera (including your iPhone via Continuity Camera) to generate live AI artwork.";
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "MeteorShower searches Apple Music to generate a tile game from any song in the catalog.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "MeteorShower uses the camera (including your iPhone via Continuity Camera) to generate live AI artwork.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Artlify listens to ambient sound to modulate the particle field in real time.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "MeteorShower listens to ambient sound to modulate the particle field in real time.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.angiebow.Artlify;
+				PRODUCT_BUNDLE_IDENTIFIER = com.angiebow.MeteorShower;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -296,7 +296,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Artlify/Artlify.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Artlify/MeteorShower.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
@@ -306,17 +306,17 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Artlify searches Apple Music to generate a tile game from any song in the catalog.";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Artlify uses the camera (including your iPhone via Continuity Camera) to generate live AI artwork.";
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "MeteorShower searches Apple Music to generate a tile game from any song in the catalog.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "MeteorShower uses the camera (including your iPhone via Continuity Camera) to generate live AI artwork.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Artlify listens to ambient sound to modulate the particle field in real time.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "MeteorShower listens to ambient sound to modulate the particle field in real time.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.angiebow.Artlify;
+				PRODUCT_BUNDLE_IDENTIFIER = com.angiebow.MeteorShower;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -340,7 +340,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		4ED05C9F2FB172FC006B5EB1 /* Build configuration list for PBXNativeTarget "Artlify" */ = {
+		4ED05C9F2FB172FC006B5EB1 /* Build configuration list for PBXNativeTarget "MeteorShower" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				4ED05CA02FB172FC006B5EB1 /* Debug */,

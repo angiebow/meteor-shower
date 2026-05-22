@@ -1,6 +1,6 @@
 //
 //  CameraMetalRenderer.swift
-//  Artlify / RenderKit
+//  MeteorShower / RenderKit
 //
 //  MTKView delegate. As of M3 it can run in two modes:
 //
@@ -26,7 +26,7 @@ import OSLog
 
 public final class CameraMetalRenderer: NSObject, MTKViewDelegate {
 
-    private let log = Logger(subsystem: "com.biru.Artlify", category: "Renderer")
+    private let log = Logger(subsystem: "com.angiebow.MeteorShower", category: "Renderer")
 
     public let device: MTLDevice
     private let commandQueue: MTLCommandQueue

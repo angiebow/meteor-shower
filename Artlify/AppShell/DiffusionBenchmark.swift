@@ -1,6 +1,6 @@
 //
 //  DiffusionBenchmark.swift
-//  Artlify / AppShell
+//  MeteorShower / AppShell
 //
 //  M1 verification surface AND the central "what knobs is the user
 //  pulling on the diffusion pipeline" object. The same benchmark
@@ -11,7 +11,7 @@
 //  Live A/B knobs added in M3.5 (perf optimisation pass):
 //    * `ComputeUnitChoice` — .ane / .gpu / .all → MLComputeUnits
 //    * `ModelVariant` — picks a sibling directory under
-//      Application Support/Artlify/Models/ and the input resolution
+//      Application Support/MeteorShower/Models/ and the input resolution
 //      (sd-turbo = 512×512, sd-turbo-384 = 384×384).
 //
 //  Changing either knob marks the pipeline as needing rebuild and
@@ -52,8 +52,8 @@ enum ComputeUnitChoice: String, CaseIterable, Identifiable {
 }
 
 enum ModelVariant: String, CaseIterable, Identifiable {
-    case square512   // ~/Library/Application Support/Artlify/Models/sd-turbo
-    case square384   // ~/Library/Application Support/Artlify/Models/sd-turbo-384
+    case square512   // ~/Library/Application Support/MeteorShower/Models/sd-turbo
+    case square384   // ~/Library/Application Support/MeteorShower/Models/sd-turbo-384
 
     var id: String { rawValue }
 
@@ -92,7 +92,7 @@ final class DiffusionBenchmark {
         case failed(String)
     }
 
-    private let log = Logger(subsystem: "com.biru.Artlify", category: "Benchmark")
+    private let log = Logger(subsystem: "com.angiebow.MeteorShower", category: "Benchmark")
     private(set) var pipeline: DiffusionPipeline
 
     // ---- User-tunable inputs (read by both the benchmark button and the live loop)

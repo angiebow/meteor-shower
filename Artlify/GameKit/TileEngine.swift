@@ -1,6 +1,6 @@
 //
 //  TileEngine.swift
-//  Artlify / GameKit — universe-tune branch
+//  MeteorShower / GameKit — universe-tune branch
 //
 //  Game loop: spawns falling tiles from TileSong events, detects when
 //  body joints (VisionJoint, UV top-left origin) intersect a tile rect,
