@@ -6,7 +6,9 @@
 //
 //  Returns TWO event arrays:
 //    • events  — melody tiles: long notes (≥ 0.5 beats) whose pitch maps to
-//                a game lane.  One tile per melody note.
+//                a game lane, PLUS one gap-fill tile per beat window where no
+//                long note exists (highest-pitched lane note in that window).
+//                This ensures tiles appear throughout arpeggiated sections.
 //    • bgNotes — background auto-play: short arpeggios (<0.5 beats) and any
 //                note whose pitch is outside the 8 lane pitches.  These play
 //                automatically so the song sounds complete even when tiles
@@ -29,8 +31,7 @@ enum MIDILoader {
     ) -> (events: [NoteEvent], bgNotes: [BgNote], bpm: Double)? {
         guard
             let url  = Bundle.main.url(forResource: resource,
-                                       withExtension: "mid",
-                                       subdirectory: "Songs"),
+                                       withExtension: "mid"),
             let data = try? Data(contentsOf: url)
         else { return nil }
 
@@ -126,6 +127,34 @@ enum MIDILoader {
                 }
             }
             r.pos = trackEnd
+        }
+
+        // Gap-fill: arpeggiated sections (e.g. Experience's main body) have only
+        // 16th-note arpeggios — all below the 0.5-beat tile threshold, so those
+        // 300+ beats would have no tiles at all.  For every 1-beat window that
+        // contains no tile, promote the highest-pitched lane note from bgNotes
+        // to a tile so the player always has a target throughout the whole song.
+        let gapSlotSize: Double = 1.0
+        var coveredSlots = Set<Int>()
+        for ev in tileEvents { coveredSlots.insert(Int(ev.beat / gapSlotSize)) }
+
+        var bestPerSlot: [Int: (bg: BgNote, lane: Int)] = [:]
+        for bg in bgNotes {
+            guard let lane = pitchToLane[bg.midiNote] else { continue }
+            let slot = Int(bg.beat / gapSlotSize)
+            guard !coveredSlots.contains(slot) else { continue }
+            if let prev = bestPerSlot[slot], lane <= prev.lane { continue }
+            bestPerSlot[slot] = (bg, lane)
+        }
+
+        var promotedIDs = Set<UUID>()
+        for (_, (bg, lane)) in bestPerSlot {
+            tileEvents.append(NoteEvent(beat: bg.beat, lane: lane,
+                                        duration: max(bg.duration, 1.0)))
+            promotedIDs.insert(bg.id)
+        }
+        if !promotedIDs.isEmpty {
+            bgNotes.removeAll { promotedIDs.contains($0.id) }
         }
 
         guard !tileEvents.isEmpty else { return nil }

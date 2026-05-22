@@ -345,7 +345,7 @@ final class TileEngine {
             combo      += 1
             totalHits  += 1
 
-            notePlayer.play(lane: lane, velocity: UInt8(62 + Int(accuracy * 32)))
+            notePlayer.play(lane: lane, velocity: UInt8(90 + Int(accuracy * 37)))
         }
     }
 

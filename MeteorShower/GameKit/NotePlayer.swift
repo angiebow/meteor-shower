@@ -36,17 +36,17 @@ final class NotePlayer {
     // MARK: - Public API
 
     /// Play a lane note at full (player-hit) velocity.
-    func play(lane: Int, velocity: UInt8 = 88) {
+    func play(lane: Int, velocity: UInt8 = 110) {
         trigger(lane: lane, velocity: velocity, sustainSeconds: 1.8)
     }
 
     /// Play a lane note quietly — missed tile ghost note so the music keeps going.
     func playGhost(lane: Int) {
-        trigger(lane: lane, velocity: 28, sustainSeconds: 1.2)
+        trigger(lane: lane, velocity: 52, sustainSeconds: 1.2)
     }
 
     /// Play any arbitrary MIDI note — used for background accompaniment (arpeggios, bass).
-    func playMIDI(_ note: UInt8, velocity: UInt8 = 38, durationSeconds: Double = 0.3) {
+    func playMIDI(_ note: UInt8, velocity: UInt8 = 58, durationSeconds: Double = 0.3) {
         guard isReady, !isMuted else { return }
         sampler.startNote(note, withVelocity: velocity, onChannel: 0)
         DispatchQueue.main.asyncAfter(deadline: .now() + durationSeconds) { [weak self] in
@@ -79,7 +79,7 @@ final class NotePlayer {
         engine.connect(reverb, to: engine.mainMixerNode, format: nil)
 
         reverb.loadFactoryPreset(.largeHall2)
-        reverb.wetDryMix = 38
+        reverb.wetDryMix = 20
 
         // macOS ships a General MIDI DLS bank inside CoreAudio.component.
         let dlsPath = "/System/Library/Components/CoreAudio.component" +
@@ -93,6 +93,8 @@ final class NotePlayer {
                 bankLSB: 0x00
             )
         }
+
+        engine.mainMixerNode.outputVolume = 2.0
 
         do {
             try engine.start()

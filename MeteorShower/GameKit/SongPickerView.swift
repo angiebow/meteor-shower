@@ -150,7 +150,7 @@ struct SongPickerView: View {
                     }
                 }
 
-                Spacer()
+                tileMap(song, accent: accent)
 
                 // Preview / stop row
                 Button {
@@ -170,7 +170,7 @@ struct SongPickerView: View {
                     .foregroundStyle(isHovered ? accent : .white.opacity(0.45))
             }
             .padding(22)
-            .frame(width: 210, height: 240)
+            .frame(width: 210, height: 280)
             .background(
                 RoundedRectangle(cornerRadius: 12)
                     .fill(.white.opacity(isHovered ? 0.06 : 0.03))
@@ -185,6 +185,63 @@ struct SongPickerView: View {
         }
         .buttonStyle(.plain)
         .onHover { hovered = $0 ? song.title : nil }
+    }
+
+    // MARK: - Tile map (debug / info)
+
+    @ViewBuilder
+    private func tileMap(_ song: TileSong, accent: Color) -> some View {
+        let events = song.events
+        let totalBeats = events.max(by: { $0.beat < $1.beat }).map { $0.beat + 1.0 } ?? 1.0
+        let secs   = song.totalDuration
+        let mins   = Int(secs) / 60
+        let secRem = Int(secs) % 60
+        let nSect  = 12
+        let sectSz = totalBeats / Double(nSect)
+
+        let counts: [Int] = {
+            var c = [Int](repeating: 0, count: nSect)
+            for ev in events { c[min(Int(ev.beat / sectSz), nSect - 1)] += 1 }
+            return c
+        }()
+        let peak = max(counts.max() ?? 1, 1)
+
+        VStack(alignment: .leading, spacing: 5) {
+            HStack {
+                Text("\(events.count) tiles")
+                    .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(accent.opacity(0.85))
+                Spacer()
+                Text(String(format: "%d:%02d", mins, secRem))
+                    .font(.system(size: 9, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.35))
+            }
+
+            HStack(alignment: .bottom, spacing: 2) {
+                ForEach(0..<nSect, id: \.self) { i in
+                    let n = counts[i]
+                    let h = n == 0
+                        ? 3.0
+                        : max(5.0, 30.0 * Double(n) / Double(peak))
+                    Rectangle()
+                        .fill(n == 0
+                              ? Color.red.opacity(0.45)
+                              : accent.opacity(0.55 + 0.45 * Double(n) / Double(peak)))
+                        .frame(height: CGFloat(h))
+                        .overlay(alignment: .top) {
+                            if n == 0 {
+                                Rectangle().fill(Color.red.opacity(0.7)).frame(height: 1)
+                            }
+                        }
+                }
+            }
+            .frame(height: 32)
+
+            Text("← full song coverage →")
+                .font(.system(size: 7, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.20))
+                .frame(maxWidth: .infinity, alignment: .center)
+        }
     }
 
     // MARK: - Apple Music card
