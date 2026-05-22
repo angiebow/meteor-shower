@@ -364,10 +364,7 @@ final class TileEngine {
         guard nextBgIdx    >= song.bgNotes.count else { return }
         guard activeTiles.isEmpty else { return }
 
-        let tileEnd = song.events.max(by: { $0.beat < $1.beat }).map { $0.beat + $0.duration } ?? 32.0
-        let bgEnd   = song.bgNotes.max(by: { $0.beat < $1.beat }).map { $0.beat + $0.duration } ?? 0.0
-        loopOffset   += max(tileEnd, bgEnd)
-        nextEventIdx  = 0
-        nextBgIdx     = 0
+        isPlaying      = false
+        isSongComplete = true
     }
 }
