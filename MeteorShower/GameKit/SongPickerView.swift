@@ -25,20 +25,39 @@ final class SongPreviewController: ObservableObject {
         previewingTitle = song.title
         let p = NotePlayer(song: song)
         player = p
-        let events = song.events.filter { $0.beat < 32 }.sorted { $0.beat < $1.beat }
         let beatDur = song.beatDuration
+
+        // Preview stream: only play notes in the lane pitch set (melody range).
+        // Skipping out-of-range bass/accompaniment prevents left-hand notes
+        // from overwhelming the melody at equal volume.
+        // Gap-fill tiles are skipped — they're game artifacts, not musical notes;
+        // their source pitches are already present in bgNotes.
+        let lanePitches = Set(song.laneNotes)
+        var stream: [(beat: Double, action: () -> Void)] = []
+        for ev in song.events where ev.beat < 32 && !ev.isGapFill {
+            let note = song.laneNotes[ev.lane]
+            let dur  = ev.duration * beatDur
+            stream.append((ev.beat, { p.playMIDI(note, velocity: 70, durationSeconds: dur) }))
+        }
+        for bg in song.bgNotes where bg.beat < 32 && lanePitches.contains(bg.midiNote) {
+            let note = bg.midiNote
+            let dur  = bg.duration * beatDur
+            stream.append((bg.beat, { p.playMIDI(note, velocity: 60, durationSeconds: dur) }))
+        }
+        stream.sort { $0.beat < $1.beat }
+
         task = Task { [weak self] in
-            var prevBeat = events.first?.beat ?? 0.0
-            for event in events {
+            var prevBeat = stream.first?.beat ?? 0.0
+            for item in stream {
                 if Task.isCancelled { break }
-                let gap = (event.beat - prevBeat) * beatDur
+                let gap = (item.beat - prevBeat) * beatDur
                 if gap > 0.005 {
                     do { try await Task.sleep(for: .seconds(gap)) }
                     catch { break }
                 }
                 if Task.isCancelled { break }
-                p.play(lane: event.lane)
-                prevBeat = event.beat
+                item.action()
+                prevBeat = item.beat
             }
             await MainActor.run { self?.previewingTitle = nil }
         }

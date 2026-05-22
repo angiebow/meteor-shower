@@ -150,7 +150,8 @@ enum MIDILoader {
         var promotedIDs = Set<UUID>()
         for (_, (bg, lane)) in bestPerSlot {
             tileEvents.append(NoteEvent(beat: bg.beat, lane: lane,
-                                        duration: max(bg.duration, 1.0)))
+                                        duration: max(bg.duration, 1.0),
+                                        isGapFill: true))
             promotedIDs.insert(bg.id)
         }
         if !promotedIDs.isEmpty {

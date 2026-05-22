@@ -16,6 +16,7 @@ struct NoteEvent: Identifiable {
     let beat: Double
     let lane: Int
     let duration: Double  // beats — controls tile height
+    var isGapFill: Bool = false  // true = promoted from bgNotes; not real musical data
 }
 
 /// A background note that plays automatically — not a tile, not interactive.
@@ -146,94 +147,69 @@ struct TileSong {
     // -------------------------------------------------------------------------
     // MARK: "Für Elise" — Ludwig van Beethoven  (WoO 59, c. 1810)
     //
-    // 75 BPM, quarter-note tile grid.
-    // Lanes: A4(0) B4(1) C5(2) D5(3) E5(4) F5(5) G#5(6) A5(7)
-    //        (A harmonic minor, two octaves)
+    // Loaded from "Ludwig van Beethoven - Fur Elise.mid" at runtime via MIDILoader.
+    // Falls back to the hand-transcribed events if the bundle resource is missing.
     //
-    // Structure (32-beat loop ≈ 26 s):
-    //   Section A1 beats  0–7   Opening motif   E–G#–E–G#–E–C–E–A
-    //   Section A2 beats  8–15  Bridge/response A–C–E arpeggio + fills
-    //   Section B  beats 16–23  Relative major  C–D–E–F run + arpeggios
-    //   Section A3 beats 24–31  Reprise + high A5 close
+    // Key: A minor.  Lanes: G#4(0) A4(1) B4(2) C5(3) D5(4) D#5(5) E5(6) F5(7)
+    // D#5 is included so the famous E–D#–E alternation can surface as separate
+    // lane colours in the gap-fill pass.
+    // Tempo: ~75 BPM with extensive rubato encoded as fine tempo changes.
+    // Full song: ~188 beats (≈2.6 min).
     // -------------------------------------------------------------------------
     static let furElise: TileSong = {
-        var ev: [NoteEvent] = []
+        // G#4  A4   B4   C5   D5   D#5  E5   F5
+        let laneNotes: [UInt8] = [68, 69, 71, 72, 74, 75, 76, 77]
 
-        func add(_ beat: Double, _ lane: Int, dur: Double = 1.0) {
-            ev.append(NoteEvent(beat: beat, lane: lane, duration: dur))
-        }
-
-        // Section A1: Famous motif (E G# E G# E C E A) — lanes 4,6,2,0
-        add(0, 4)            // E5
-        add(0.5, 5)          // F5 passing
-        add(1, 6)            // G#5
-        add(2, 4)            // E5
-        add(2.5, 3)          // D5 passing
-        add(3, 6)            // G#5
-        add(4, 4)            // E5
-        add(4.5, 3)          // D5
-        add(5, 2)            // C5
-        add(6, 4)            // E5
-        add(7, 0, dur: 1.5)  // A4 held
-
-        // Section A2: Bass arpeggio A–B–C–D–E + echo
-        add(9, 0)            // A4
-        add(9.5, 1)          // B4
-        add(10, 2)           // C5
-        add(10.5, 3)         // D5
-        add(11, 4)           // E5
-        add(12, 0, dur: 1.5) // A4 held
-        add(14, 0)           // A4
-        add(14.5, 1)         // B4
-        add(15, 2)           // C5
-        add(15.5, 3)         // D5
-
-        // Section B: C major arpeggios across all 8 lanes
-        add(16, 2)           // C5
-        add(16.5, 3)         // D5
-        add(17, 4)           // E5
-        add(17.5, 5)         // F5
-        add(18, 0)           // A4
-        add(19, 0, dur: 1.5) // A4 held
-        add(20.5, 5)         // F5
-        add(21, 4)           // E5
-        add(21.5, 3)         // D5
-        add(22, 2)           // C5
-        add(22.5, 3)         // D5
-        add(23, 4)           // E5
-
-        // Section A3: Reprise + high A5 close
-        add(24, 4)           // E5
-        add(24.5, 5)         // F5 passing
-        add(25, 6)           // G#5
-        add(26, 4)           // E5
-        add(26.5, 3)         // D5 passing
-        add(27, 6)           // G#5
-        add(28, 4)           // E5
-        add(28.5, 3)         // D5
-        add(29, 2)           // C5
-        add(30, 4)           // E5
-        add(30.5, 5)         // F5
-        add(31, 0, dur: 2.0) // A4 long close
-        add(31.5, 7, dur: 1.5) // A5 high close
+        let midi    = MIDILoader.load(resource: "Ludwig van Beethoven - Fur Elise",
+                                      laneNotes: laneNotes,
+                                      beatLimit: 9999)
+        let events  = midi?.events  ?? FurElise.fallback
+        let bgNotes = midi?.bgNotes ?? []
+        let bpm     = midi?.bpm     ?? 75.0
 
         return TileSong(
             title: "Für Elise",
             composer: "Ludwig van Beethoven",
-            bpm: 75.0,
-            events: ev.sorted { $0.beat < $1.beat },
-            // A4  B4  C5  D5  E5  F5  G#5 A5
-            laneNotes: [69, 71, 72, 74, 76, 77, 80, 81],
+            bpm: bpm,
+            events: events,
+            bgNotes: bgNotes,
+            laneNotes: laneNotes,
             laneColors: [
-                Color(red: 1.00, green: 0.62, blue: 0.10),  // amber
-                Color(red: 1.00, green: 0.80, blue: 0.10),  // yellow
-                Color(red: 0.60, green: 1.00, blue: 0.20),  // chartreuse
-                Color(red: 0.10, green: 0.85, blue: 0.78),  // teal
-                Color(red: 0.20, green: 0.72, blue: 1.00),  // sky-blue
-                Color(red: 0.72, green: 0.22, blue: 1.00),  // violet
-                Color(red: 1.00, green: 0.18, blue: 0.38),  // crimson
-                Color(red: 1.00, green: 0.45, blue: 0.80),  // hot-pink
+                Color(red: 1.00, green: 0.55, blue: 0.05),  // G#4  — deep amber
+                Color(red: 1.00, green: 0.75, blue: 0.10),  // A4   — warm gold
+                Color(red: 0.55, green: 1.00, blue: 0.25),  // B4   — lime-green
+                Color(red: 0.10, green: 0.90, blue: 0.75),  // C5   — spring-teal
+                Color(red: 0.20, green: 0.70, blue: 1.00),  // D5   — sky-blue
+                Color(red: 0.45, green: 0.45, blue: 1.00),  // D#5  — cornflower
+                Color(red: 0.80, green: 0.20, blue: 1.00),  // E5   — violet (main melody)
+                Color(red: 1.00, green: 0.22, blue: 0.50),  // F5   — rose
             ]
         )
     }()
+
+    private enum FurElise {
+        static let fallback: [NoteEvent] = {
+            var ev: [NoteEvent] = []
+            func add(_ beat: Double, _ lane: Int, dur: Double = 1.0) {
+                ev.append(NoteEvent(beat: beat, lane: lane, duration: dur))
+            }
+            // Lanes: G#4(0) A4(1) B4(2) C5(3) D5(4) D#5(5) E5(6) F5(7)
+            // Section A1: E–D#–E–D#–E–B–D–C (motif, top lane = E5=6)
+            add(0, 6); add(0.5, 5); add(1, 6); add(1.5, 5)
+            add(2, 6); add(2.5, 2); add(3, 4); add(3.5, 3)
+            add(4, 1, dur: 1.5)   // A4 held
+            // Section A2: A–E–A–C–E response
+            add(6, 1); add(6.5, 2); add(7, 3); add(7.5, 4); add(8, 6)
+            add(9, 1, dur: 1.5)   // A4 held
+            // Section B: C–D–E–F ascending
+            add(12, 3); add(12.5, 4); add(13, 6); add(13.5, 7)
+            add(14, 1); add(15, 1, dur: 1.5)
+            add(16.5, 7); add(17, 6); add(17.5, 4); add(18, 3)
+            // Section A3: reprise
+            add(20, 6); add(20.5, 5); add(21, 6); add(21.5, 5)
+            add(22, 6); add(22.5, 2); add(23, 4); add(23.5, 3)
+            add(24, 1, dur: 2.0)
+            return ev.sorted { $0.beat < $1.beat }
+        }()
+    }
 }
