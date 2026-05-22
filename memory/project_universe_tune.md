@@ -14,7 +14,7 @@ Piano Tiles game where the player uses their body (all Vision joints) to hit fal
 - Lane notes: F#4(66) G#4(68) A4(69) B4(71) C#5(73) D5(74) E5(76) F#5(78)
 - Melody: C#5→E5→F#5(half) / descent E5→C#5→A4 / C#m outline / D-chord peak F#5
 
-**Files in `Artlify/GameKit/`:**
+**Files in `MeteorShower/GameKit/`:**
 - `TileSong.swift` — 48-beat loop: Section A ostinato (F#m arpeg ×4), Section B melody, Section C climax
 - `NotePlayer.swift` — AVAudioEngine + AVAudioUnitSampler (GM Grand Piano via macOS DLS) + LargeHall2 reverb
 - `TileEngine.swift` — @Observable game loop at 60Hz; collision = any VisionJoint inside tile UV rect
