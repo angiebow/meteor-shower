@@ -53,6 +53,9 @@ final class TileEngine {
     private(set) var isPlaying: Bool = false
     private(set) var isGameOver: Bool = false
     private(set) var isSongComplete: Bool = false
+    /// Set to the song-time of the first missed tile. Does NOT stop the game loop
+    /// so "keep listening" continues uninterrupted.
+    private(set) var firstMissTime: Double? = nil
 
     // ---- Constants
     let fallSpeed: Double = 0.22    // UV per second
@@ -107,6 +110,7 @@ final class TileEngine {
         nextEventIdx = 0
         activeTiles = []
         score = 0; combo = 0; totalHits = 0; totalMisses = 0
+        firstMissTime = nil
         nextBgIdx = 0
         prevJoints = []; currJoints = []
         prevJointTime = 0; currJointTime = 0
@@ -289,6 +293,7 @@ final class TileEngine {
                 activeTiles[i].missedTime = songTime
                 combo = 0
                 totalMisses += 1
+                if firstMissTime == nil { firstMissTime = songTime }
                 // No ghost note: if you miss the tile the melody is simply absent.
                 // The background arpeggios keep playing via playBgNotes().
                 continue

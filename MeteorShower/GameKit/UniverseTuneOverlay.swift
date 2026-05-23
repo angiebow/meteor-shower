@@ -22,6 +22,7 @@ struct UniverseTuneOverlay: View {
     private let timer = Timer.publish(every: 1.0 / 60.0,
                                       on: .main, in: .common).autoconnect()
     @State private var now: CFAbsoluteTime = CFAbsoluteTimeGetCurrent()
+    @State private var keepListening = false
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -38,8 +39,8 @@ struct UniverseTuneOverlay: View {
             if engine.isSongComplete {
                 songCompleteScreen
                     .scaleEffect(x: -1, y: 1)
-            } else if engine.isGameOver {
-                gameOverScreen
+            } else if engine.firstMissTime != nil && !keepListening {
+                missPrompt
                     .scaleEffect(x: -1, y: 1)
             } else {
                 scoreHUD
@@ -299,52 +300,130 @@ struct UniverseTuneOverlay: View {
         ctx.stroke(body, with: .color(Color.red.opacity(0.55 * alpha)), lineWidth: 1)
     }
 
+    // MARK: - Miss prompt
+
+    @ViewBuilder
+    private var missPrompt: some View {
+        ZStack {
+            Color.black.opacity(0.68).ignoresSafeArea()
+
+            VStack(spacing: 22) {
+                Text(engine.song.title.uppercased())
+                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.45))
+                    .tracking(5)
+
+                VStack(spacing: 6) {
+                    Text("missed a tune")
+                        .font(.system(size: 32, weight: .black, design: .monospaced))
+                        .foregroundStyle(.white)
+                        .shadow(color: .orange.opacity(0.8), radius: 16)
+                    Text("the music is still playing ♩")
+                        .font(.system(size: 12, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.45))
+                        .italic()
+                }
+
+                Text(engine.score.formatted())
+                    .font(.system(size: 38, weight: .bold, design: .monospaced))
+                    .foregroundStyle(.white)
+                    .shadow(color: .orange.opacity(0.6), radius: 10)
+
+                HStack(spacing: 16) {
+                    Button {
+                        keepListening = false
+                        onRestart()
+                    } label: {
+                        Label("try again", systemImage: "arrow.counterclockwise")
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.orange)
+                    .controlSize(.large)
+
+                    Button { keepListening = true } label: {
+                        Label("keep listening", systemImage: "headphones")
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                }
+                .padding(.top, 4)
+            }
+            .padding(44)
+        }
+    }
+
     // MARK: - Song complete screen
 
     @ViewBuilder
     private var songCompleteScreen: some View {
+        let perfect = engine.totalMisses == 0
+
         ZStack {
             Color.black.opacity(0.82).ignoresSafeArea()
 
             VStack(spacing: 24) {
                 Text(engine.song.title.uppercased())
-                    .font(.system(size: 13, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.5))
+                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.45))
                     .tracking(6)
 
-                Text("PERFECT CLEAR")
-                    .font(.system(size: 44, weight: .black, design: .monospaced))
-                    .foregroundStyle(
-                        LinearGradient(colors: [.cyan, .purple, .pink],
-                                       startPoint: .leading, endPoint: .trailing)
-                    )
-                    .shadow(color: .cyan.opacity(0.7), radius: 20)
-                    .shadow(color: .purple.opacity(0.5), radius: 40)
+                if perfect {
+                    VStack(spacing: 8) {
+                        Text("WELL DONE")
+                            .font(.system(size: 48, weight: .black, design: .monospaced))
+                            .foregroundStyle(
+                                LinearGradient(colors: [.yellow, .orange, .pink],
+                                               startPoint: .leading, endPoint: .trailing)
+                            )
+                            .shadow(color: .yellow.opacity(0.8), radius: 20)
+                            .shadow(color: .orange.opacity(0.5), radius: 40)
+                        Text("you got all the tunes ✦")
+                            .font(.system(size: 15, weight: .medium, design: .monospaced))
+                            .foregroundStyle(.white.opacity(0.75))
+                    }
+                } else {
+                    VStack(spacing: 8) {
+                        Text("GLAD YOU")
+                            .font(.system(size: 38, weight: .black, design: .monospaced))
+                            .foregroundStyle(.white)
+                        Text("ENJOYED THE TUNES")
+                            .font(.system(size: 28, weight: .black, design: .monospaced))
+                            .foregroundStyle(
+                                LinearGradient(colors: [.cyan, .teal],
+                                               startPoint: .leading, endPoint: .trailing)
+                            )
+                            .shadow(color: .cyan.opacity(0.6), radius: 16)
+                    }
+                }
 
                 Text(engine.score.formatted())
-                    .font(.system(size: 52, weight: .bold, design: .monospaced))
+                    .font(.system(size: 50, weight: .bold, design: .monospaced))
                     .foregroundStyle(.white)
-                    .shadow(color: .cyan.opacity(0.9), radius: 14)
+                    .shadow(color: (perfect ? Color.yellow : Color.cyan).opacity(0.8),
+                            radius: 14)
 
-                VStack(spacing: 6) {
+                VStack(spacing: 5) {
                     if engine.totalHits + engine.totalMisses > 0 {
                         let acc = Double(engine.totalHits) /
                                   Double(engine.totalHits + engine.totalMisses)
                         Text(String(format: "%.0f %%  accuracy", acc * 100))
-                            .font(.system(size: 15, design: .monospaced))
-                            .foregroundStyle(.white.opacity(0.65))
+                            .font(.system(size: 14, design: .monospaced))
+                            .foregroundStyle(.white.opacity(0.60))
                     }
-                    Text("\(engine.totalHits) notes hit")
-                        .font(.system(size: 13, design: .monospaced))
-                        .foregroundStyle(.white.opacity(0.4))
+                    Text("\(engine.totalHits) hit · \(engine.totalMisses) missed")
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.35))
                 }
 
                 HStack(spacing: 20) {
-                    Button(action: onRestart) {
+                    Button {
+                        keepListening = false
+                        onRestart()
+                    } label: {
                         Label("play again", systemImage: "arrow.counterclockwise")
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(.purple)
+                    .tint(perfect ? .orange : .indigo)
                     .controlSize(.large)
 
                     Button(action: onExit) {
@@ -356,54 +435,6 @@ struct UniverseTuneOverlay: View {
                 .padding(.top, 8)
             }
             .padding(48)
-        }
-    }
-
-    // MARK: - Game over screen
-
-    @ViewBuilder
-    private var gameOverScreen: some View {
-        ZStack {
-            Color.black.opacity(0.72)
-                .ignoresSafeArea()
-
-            VStack(spacing: 20) {
-                Text("GAME OVER")
-                    .font(.system(size: 48, weight: .black, design: .monospaced))
-                    .foregroundStyle(.white)
-                    .shadow(color: .red.opacity(0.85), radius: 18)
-                    .shadow(color: .red.opacity(0.40), radius: 40)
-
-                Text(engine.score.formatted())
-                    .font(.system(size: 36, weight: .bold, design: .monospaced))
-                    .foregroundStyle(.white)
-                    .shadow(color: .cyan.opacity(0.7), radius: 10)
-
-                if engine.totalHits + engine.totalMisses > 0 {
-                    let acc = Double(engine.totalHits) /
-                              Double(engine.totalHits + engine.totalMisses)
-                    Text(String(format: "%.0f %%  accuracy", acc * 100))
-                        .font(.system(size: 14, design: .monospaced))
-                        .foregroundStyle(.white.opacity(0.5))
-                }
-
-                HStack(spacing: 20) {
-                    Button(action: onRestart) {
-                        Label("restart", systemImage: "arrow.counterclockwise")
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.indigo)
-                    .controlSize(.large)
-
-                    Button(action: onExit) {
-                        Label("exit", systemImage: "xmark.circle")
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
-                }
-                .padding(.top, 8)
-            }
-            .padding(40)
         }
     }
 

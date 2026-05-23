@@ -401,20 +401,25 @@ struct TileSong {
     // Falls back to a hand-transcribed opening of the famous Finale gallop.
     //
     // Key: C major (as encoded in MIDI).
-    // Lanes: G4(0) A4(1) C5(2) D5(3) E5(4) F5(5) G5(6) A5(7)
+    // Lanes: F4(0) G4(1) A4(2) C5(3) E5(4) F5(5) G5(6) A5(7)
     // Tempo: 148 BPM (single tempo throughout).
-    // Full song: ~212 beats (≈1.4 min).
+    // Full song: ~212 beats (≈1.43 min).
     //
-    // C5(72) and F5(77) are the two most frequent pitches — the tonic and
-    // subdominant of the gallop theme.  A5(81) caps the high phrase endings.
+    // The famous gallop motif is: C5–A4–F4–A4–C5–A4–C5–F5 (eighth notes).
+    // All melody notes are ~0.25 beats, so tileThreshold 0.20 is required.
+    // The da-da pickup 32nd notes (~0.1 beats) stay in bgNotes and add the
+    // gallop rhythm without becoming tiles.
     // -------------------------------------------------------------------------
     static let williamTell: TileSong = {
-        let laneNotes: [UInt8] = [67, 69, 72, 74, 76, 77, 79, 81]
-        //                         G4  A4  C5  D5  E5  F5  G5  A5
+        let laneNotes: [UInt8] = [65, 67, 69, 72, 76, 77, 79, 81]
+        //                         F4  G4  A4  C5  E5  F5  G5  A5
 
+        // tileThreshold 0.20: melody eighth notes are ~0.25 beats at 148 BPM.
+        // The very short da-da pickup 32nd notes (~0.10 beats) remain in bgNotes.
         let midi    = MIDILoader.load(resource: "Rossini - Wilhelm-Tell-(Ouverture)",
                                       laneNotes: laneNotes,
-                                      beatLimit: 9999)
+                                      beatLimit: 9999,
+                                      tileThreshold: 0.20)
         let events  = midi?.events  ?? WilliamTell.fallback
         let bgNotes = midi?.bgNotes ?? []
         let bpm     = midi?.bpm     ?? 148.0
@@ -427,13 +432,13 @@ struct TileSong {
             bgNotes: bgNotes,
             laneNotes: laneNotes,
             laneColors: [
-                Color(red: 0.85, green: 0.08, blue: 0.08),  // G4  — deep crimson
-                Color(red: 1.00, green: 0.28, blue: 0.05),  // A4  — scarlet
-                Color(red: 1.00, green: 0.55, blue: 0.05),  // C5  — flame orange
-                Color(red: 1.00, green: 0.75, blue: 0.05),  // D5  — amber
-                Color(red: 0.98, green: 0.95, blue: 0.15),  // E5  — gold
-                Color(red: 0.65, green: 1.00, blue: 0.20),  // F5  — lime green
-                Color(red: 0.30, green: 0.80, blue: 1.00),  // G5  — sky blue
+                Color(red: 0.85, green: 0.08, blue: 0.08),  // F4  — deep crimson
+                Color(red: 1.00, green: 0.28, blue: 0.05),  // G4  — scarlet
+                Color(red: 1.00, green: 0.55, blue: 0.05),  // A4  — flame orange
+                Color(red: 1.00, green: 0.80, blue: 0.05),  // C5  — amber gold (tonic)
+                Color(red: 0.75, green: 0.95, blue: 0.10),  // E5  — yellow-green
+                Color(red: 0.35, green: 1.00, blue: 0.20),  // F5  — lime (2nd key note)
+                Color(red: 0.20, green: 0.80, blue: 1.00),  // G5  — sky blue
                 Color(red: 1.00, green: 1.00, blue: 1.00),  // A5  — white (triumph)
             ]
         )
@@ -442,30 +447,33 @@ struct TileSong {
     private enum WilliamTell {
         static let fallback: [NoteEvent] = {
             var ev: [NoteEvent] = []
-            func add(_ beat: Double, _ lane: Int, dur: Double = 0.5) {
+            func add(_ beat: Double, _ lane: Int, dur: Double = 0.25) {
                 ev.append(NoteEvent(beat: beat, lane: lane, duration: dur))
             }
-            // Lanes: G4(0) A4(1) C5(2) D5(3) E5(4) F5(5) G5(6) A5(7)
-            // Finale gallop theme (C major): G–G–G | C–C–C | E–E–E | F | E–D–C
-            add( 0, 0); add( 0.33, 0); add( 0.67, 0)
-            add( 1, 2); add( 1.33, 2); add( 1.67, 2)
-            add( 2, 4); add( 2.33, 4); add( 2.67, 4)
-            add( 3, 5, dur: 0.67)
-            add( 3.67, 4); add( 4, 3); add( 4.5, 2, dur: 1.0)
-            // Phrase 2: G–G–G | A–A–A | C–C–C | F long
-            add( 6, 0); add( 6.33, 0); add( 6.67, 0)
-            add( 7, 1); add( 7.33, 1); add( 7.67, 1)
-            add( 8, 2); add( 8.33, 2); add( 8.67, 2)
-            add( 9, 5, dur: 1.5)
-            // High phrase: A5–G5–F5–E5–F5 climax
-            add(11, 7); add(11.5, 6); add(12, 5); add(12.5, 4)
-            add(13, 5, dur: 1.0)
-            // Repeat of opening gallop
-            add(15, 0); add(15.33, 0); add(15.67, 0)
-            add(16, 2); add(16.33, 2); add(16.67, 2)
-            add(17, 4); add(17.33, 4); add(17.67, 4)
-            add(18, 5, dur: 0.67)
-            add(18.67, 4); add(19, 3); add(19.5, 2, dur: 2.0)
+            // Lanes: F4(0) G4(1) A4(2) C5(3) E5(4) F5(5) G5(6) A5(7)
+            // Gallop intro — C5 held DUM, then da-da pickups before each beat
+            add( 4.0, 3, dur: 1.0)   // C5 downbeat
+            add( 5.5, 3); add( 5.75, 3)  // da-da pickup
+            add( 6.0, 3, dur: 1.0)   // C5 downbeat
+            add( 7.5, 3); add( 7.75, 3)
+            // Famous 8-note motif: C–A–F–A–C–A–C–F  (every 0.5 beats)
+            add( 8.0, 3); add( 8.5, 2); add( 9.0, 0); add( 9.5, 2)
+            add(10.0, 3); add(10.5, 2); add(11.0, 3); add(11.5, 5)
+            // Second run of motif
+            add(12.0, 3); add(12.5, 2); add(13.0, 0); add(13.5, 2)
+            add(14.0, 3); add(14.5, 2); add(15.0, 3); add(15.5, 5)
+            // Resolution: C5 long, then transition
+            add(16.0, 3, dur: 1.0)
+            add(17.5, 3); add(17.75, 3)
+            add(18.0, 3, dur: 1.0)
+            // High phrase: A5–G5–F5–E5–F5
+            add(20.0, 1); add(20.5, 3)  // G4–C5 chord hits
+            add(24.0, 3, dur: 1.5); add(24.0, 1, dur: 1.5)
+            add(26.0, 3); add(26.0, 1)
+            // Climax run: C–F–A–C(high)–F5–A5
+            add(28.0, 3); add(28.5, 3); add(29.0, 3)
+            add(30.0, 0); add(30.5, 1); add(31.0, 2)
+            add(31.5, 3); add(32.0, 5, dur: 1.5)
             return ev.sorted { $0.beat < $1.beat }
         }()
     }
