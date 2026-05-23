@@ -5,11 +5,12 @@
 //  Reads a Standard MIDI File (.mid / Format 0 or 1) from the app bundle.
 //
 //  Returns TWO event arrays:
-//    • events  — melody tiles: long notes (≥ 0.5 beats) whose pitch maps to
-//                a game lane, PLUS one gap-fill tile per beat window where no
-//                long note exists (highest-pitched lane note in that window).
-//                This ensures tiles appear throughout arpeggiated sections.
-//    • bgNotes — background auto-play: short arpeggios (<0.5 beats) and any
+//    • events  — melody tiles: notes whose duration meets the tileThreshold
+//                (default 0.5 beats) AND whose pitch maps to a game lane,
+//                PLUS one gap-fill tile per beat window where no such note
+//                exists.  This ensures tiles appear throughout arpeggiated
+//                or staccato sections.
+//    • bgNotes — background auto-play: notes below the threshold and any
 //                note whose pitch is outside the 8 lane pitches.  These play
 //                automatically so the song sounds complete even when tiles
 //                are missed.
@@ -27,7 +28,8 @@ enum MIDILoader {
         resource: String,
         laneNotes: [UInt8],
         beatLimit: Double,
-        quantize: Double = 0.25
+        quantize: Double = 0.25,
+        tileThreshold: Double = 0.5
     ) -> (events: [NoteEvent], bgNotes: [BgNote], bpm: Double)? {
         guard
             let url  = Bundle.main.url(forResource: resource,
@@ -36,7 +38,8 @@ enum MIDILoader {
         else { return nil }
 
         return parse(data: data, laneNotes: laneNotes,
-                     beatLimit: beatLimit, quantize: quantize)
+                     beatLimit: beatLimit, quantize: quantize,
+                     tileThreshold: tileThreshold)
     }
 
     // MARK: - Parser
@@ -45,7 +48,8 @@ enum MIDILoader {
         data: Data,
         laneNotes: [UInt8],
         beatLimit: Double,
-        quantize: Double
+        quantize: Double,
+        tileThreshold: Double
     ) -> (events: [NoteEvent], bgNotes: [BgNote], bpm: Double)? {
 
         var r = Reader(data: data)
@@ -107,6 +111,7 @@ enum MIDILoader {
                                    noteOnAt: &noteOnAt, tpq: tpq,
                                    tempoMap: tempoMap, canonical: canonical,
                                    limitSecs: limitSecs, quantize: quantize,
+                                   tileThreshold: tileThreshold,
                                    pitchToLane: pitchToLane, pitchSet: pitchSet,
                                    tilesSeen: &tilesSeen, bgSeen: &bgSeen,
                                    tileEvents: &tileEvents, bgNotes: &bgNotes)
@@ -117,6 +122,7 @@ enum MIDILoader {
                                noteOnAt: &noteOnAt, tpq: tpq,
                                tempoMap: tempoMap, canonical: canonical,
                                limitSecs: limitSecs, quantize: quantize,
+                               tileThreshold: tileThreshold,
                                pitchToLane: pitchToLane, pitchSet: pitchSet,
                                tilesSeen: &tilesSeen, bgSeen: &bgSeen,
                                tileEvents: &tileEvents, bgNotes: &bgNotes)
@@ -242,7 +248,7 @@ enum MIDILoader {
         pitch: UInt8, endTick: Int,
         noteOnAt: inout [UInt8: Int],
         tpq: Int, tempoMap: [TempoPoint], canonical: Double,
-        limitSecs: Double, quantize: Double,
+        limitSecs: Double, quantize: Double, tileThreshold: Double,
         pitchToLane: [UInt8: Int], pitchSet: Set<UInt8>,
         tilesSeen: inout Set<String>, bgSeen: inout Set<String>,
         tileEvents: inout [NoteEvent], bgNotes: inout [BgNote]
@@ -261,8 +267,8 @@ enum MIDILoader {
         let qBeat = (beat    / quantize).rounded() * quantize
         let qDur  = max((durBeat / quantize).rounded() * quantize, quantize)
 
-        // Melody tile: sustained note (≥ 0.5 beats) whose pitch is a lane note
-        if durBeat >= 0.5, let lane = pitchToLane[pitch] {
+        // Melody tile: note that meets the threshold AND whose pitch is a lane note
+        if durBeat >= tileThreshold, let lane = pitchToLane[pitch] {
             let key = "\(qBeat):\(pitch)"
             guard !tilesSeen.contains(key) else { return }
             tilesSeen.insert(key)

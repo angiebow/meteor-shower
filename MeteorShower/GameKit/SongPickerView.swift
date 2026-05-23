@@ -184,12 +184,13 @@ struct SongPickerView: View {
                 Button {
                     if isPreviewing { preview.stop() } else { preview.start(song) }
                 } label: {
-                    Label(
-                        isPreviewing ? "stop" : "preview",
-                        systemImage: isPreviewing ? "stop.fill" : "waveform"
-                    )
+                    HStack(spacing: 5) {
+                        Image(systemName: isPreviewing ? "stop.fill" : "waveform")
+                        Text(isPreviewing ? "playing: \(song.title)" : "preview")
+                    }
                     .font(.system(size: 9, design: .monospaced))
                     .foregroundStyle(isPreviewing ? .orange : .white.opacity(0.40))
+                    .lineLimit(1)
                 }
                 .buttonStyle(.plain)
 

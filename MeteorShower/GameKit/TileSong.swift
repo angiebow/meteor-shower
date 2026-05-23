@@ -363,9 +363,13 @@ struct TileSong {
         let laneNotes: [UInt8] = [47, 49, 50, 52, 54, 55, 57, 59]
         //                         B2  C#3 D3  E3  F#3 G3  A3  B3
 
+        // tileThreshold 0.20: the Mountain King theme is entirely eighth/sixteenth
+        // notes (~0.25 beats at 142 BPM).  The default 0.5 threshold would put the
+        // whole melody into bgNotes and gap-fill would pick wrong notes.
         let midi    = MIDILoader.load(resource: "Peer Gynt Suite - In the hall of the Mountain King",
                                       laneNotes: laneNotes,
-                                      beatLimit: 9999)
+                                      beatLimit: 9999,
+                                      tileThreshold: 0.20)
         let events  = midi?.events  ?? MountainKing.fallback
         let bgNotes = midi?.bgNotes ?? []
         let bpm     = midi?.bpm     ?? 260.0
