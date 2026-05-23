@@ -87,6 +87,9 @@ struct SongPickerView: View {
     @State private var requestTitle: String = ""
     @State private var requestSent: Bool = false
 
+    @State private var feedbackText: String = ""
+    @State private var feedbackSent: Bool = false
+
     var body: some View {
         ZStack {
             Color.black.opacity(0.82)
@@ -133,6 +136,9 @@ struct SongPickerView: View {
 
                 // Song request form
                 songRequestForm
+
+                // Feedback form
+                feedbackForm
             }
             .padding(40)
         }
@@ -241,6 +247,85 @@ struct SongPickerView: View {
             requestSent     = false
             requestComposer = ""
             requestTitle    = ""
+        }
+    }
+
+    // MARK: - Feedback form
+
+    @ViewBuilder
+    private var feedbackForm: some View {
+        VStack(spacing: 12) {
+            Text("send feedback")
+                .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.28))
+                .tracking(4)
+
+            if feedbackSent {
+                HStack(spacing: 8) {
+                    Image(systemName: "heart.fill")
+                        .foregroundStyle(.pink)
+                    Text("feedback sent — means a lot, thank you!")
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.60))
+                }
+                .transition(.opacity)
+            } else {
+                HStack(spacing: 10) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "bubble.left")
+                            .font(.system(size: 10))
+                            .foregroundStyle(.white.opacity(0.30))
+                        TextField("what's on your mind?", text: $feedbackText)
+                            .font(.system(size: 11, design: .monospaced))
+                            .foregroundStyle(.white)
+                            .textFieldStyle(.plain)
+                            .frame(width: 360)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(0.05)))
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white.opacity(0.12), lineWidth: 1))
+
+                    let canSend = !feedbackText.trimmingCharacters(in: .whitespaces).isEmpty
+                    Button { submitFeedback() } label: {
+                        Image(systemName: "paperplane.fill")
+                            .font(.system(size: 12))
+                            .foregroundStyle(canSend ? .white : .white.opacity(0.25))
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .fill(canSend ? Color.pink.opacity(0.60) : Color.white.opacity(0.05))
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(!canSend)
+                }
+            }
+        }
+    }
+
+    private func submitFeedback() {
+        let feedback = feedbackText.trimmingCharacters(in: .whitespaces)
+        guard !feedback.isEmpty else { return }
+
+        let subject = "Meteor Shower - Feedback"
+        let body =
+            "Hi! 💌\n\n" +
+            "A Meteor Shower player has something to share with you:\n\n" +
+            "\"\(feedback)\"\n\n" +
+            "— Meteor Shower 🌠"
+
+        let urlString = "mailto:pelangimasita18@gmail.com?subject=\(subject)&body=\(body)"
+        if let encoded = urlString.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+           let url = URL(string: encoded) {
+            NSWorkspace.shared.open(url)
+        }
+
+        withAnimation { feedbackSent = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            feedbackSent = false
+            feedbackText = ""
         }
     }
 
