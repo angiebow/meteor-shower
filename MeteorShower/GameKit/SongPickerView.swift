@@ -83,6 +83,10 @@ struct SongPickerView: View {
     @State private var hovered: String? = nil
     @StateObject private var preview = SongPreviewController()
 
+    @State private var requestComposer: String = ""
+    @State private var requestTitle: String = ""
+    @State private var requestSent: Bool = false
+
     var body: some View {
         ZStack {
             Color.black.opacity(0.82)
@@ -127,13 +131,116 @@ struct SongPickerView: View {
                     .padding(.horizontal, 4)
                 }
 
-                // Cancel
-                Button("cancel") { preview.stop(); onCancel() }
-                    .font(.system(size: 11, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.30))
-                    .buttonStyle(.plain)
+                // Song request form
+                songRequestForm
             }
             .padding(40)
+        }
+    }
+
+    // MARK: - Song request form
+
+    @ViewBuilder
+    private var songRequestForm: some View {
+        VStack(spacing: 12) {
+            Text("request a song")
+                .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.28))
+                .tracking(4)
+
+            if requestSent {
+                HStack(spacing: 8) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                    Text("request sent — thank you!")
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.60))
+                }
+                .transition(.opacity)
+            } else {
+                HStack(spacing: 10) {
+                    requestField("composer / artist", text: $requestComposer, icon: "music.mic")
+                    requestField("song title", text: $requestTitle, icon: "music.note")
+
+                    Button {
+                        submitRequest()
+                    } label: {
+                        Image(systemName: "paperplane.fill")
+                            .font(.system(size: 12))
+                            .foregroundStyle(canSubmit ? .white : .white.opacity(0.25))
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .fill(canSubmit
+                                          ? Color.indigo.opacity(0.70)
+                                          : Color.white.opacity(0.05))
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(!canSubmit)
+                }
+            }
+        }
+    }
+
+    private var canSubmit: Bool {
+        !requestComposer.trimmingCharacters(in: .whitespaces).isEmpty &&
+        !requestTitle.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    @ViewBuilder
+    private func requestField(_ placeholder: String,
+                               text: Binding<String>,
+                               icon: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: icon)
+                .font(.system(size: 10))
+                .foregroundStyle(.white.opacity(0.30))
+            TextField(placeholder, text: text)
+                .font(.system(size: 11, design: .monospaced))
+                .foregroundStyle(.white)
+                .textFieldStyle(.plain)
+                .frame(width: 150)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .fill(Color.white.opacity(0.05))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(Color.white.opacity(0.12), lineWidth: 1)
+        )
+    }
+
+    private func submitRequest() {
+        let composer = requestComposer.trimmingCharacters(in: .whitespaces)
+        let title    = requestTitle.trimmingCharacters(in: .whitespaces)
+        guard !composer.isEmpty, !title.isEmpty else { return }
+
+        let subject = "Meteor Shower - Song Request"
+        let body =
+            "Hi there! 🌟\n\n" +
+            "Someone just fell in love with Meteor Shower and has a song request for you!\n\n" +
+            "🎵  Song Title:         \(title)\n" +
+            "🎼  Composer / Artist:  \(composer)\n\n" +
+            "They'd love to hear it raining down as glowing tiles.\n\n" +
+            "Keep making the universe sing. 🌌\n\n" +
+            "— Meteor Shower 🌠"
+
+        let urlString = "mailto:pelangimasita18@gmail.com?subject=\(subject)&body=\(body)"
+        if let encoded = urlString.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+           let url = URL(string: encoded) {
+            NSWorkspace.shared.open(url)
+        }
+
+        withAnimation { requestSent = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            requestSent     = false
+            requestComposer = ""
+            requestTitle    = ""
         }
     }
 
