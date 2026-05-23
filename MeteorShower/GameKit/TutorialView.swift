@@ -113,6 +113,10 @@ struct TutorialView: View {
                         .font(.system(size: 10, design: .monospaced))
                         .foregroundStyle(.white.opacity(0.22))
                         .italic()
+                    Text("press H to configure visuals and settings")
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.18))
+                        .italic()
                 }
                 .padding(.bottom, 36)
             }

@@ -25,7 +25,7 @@ struct ContentView: View {
     @State private var field: ParticleField?
     @State private var audio = AudioReactor()
     @State private var showVisionOverlay = false
-    @State private var showHUD = true
+    @State private var showHUD = false
     /// Drives the random negative-camera flashes around body parts.
     /// Tick rate is intentionally slow (~9 Hz) so flashes feel
     /// stuttery and intentional rather than continuous noise.
@@ -41,7 +41,7 @@ struct ContentView: View {
     // Universe Tune game
     @State private var gameEngine: TileEngine?
     @State private var gameModeOn: Bool = false
-    @State private var showTutorial: Bool = false
+    @State private var showTutorial: Bool = true
     @State private var showSongPicker: Bool = false
     @State private var showAppleBrowser: Bool = false
     @State private var activeAppleMusicHandle: AppleMusicHandle? = nil
