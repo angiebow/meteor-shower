@@ -41,6 +41,7 @@ struct ContentView: View {
     // Universe Tune game
     @State private var gameEngine: TileEngine?
     @State private var gameModeOn: Bool = false
+    @State private var showTutorial: Bool = false
     @State private var showSongPicker: Bool = false
     @State private var showAppleBrowser: Bool = false
     @State private var activeAppleMusicHandle: AppleMusicHandle? = nil
@@ -116,6 +117,15 @@ struct ContentView: View {
                     }
                     Spacer()
                 }
+            }
+
+            // Tutorial (shown before song picker)
+            if showTutorial {
+                TutorialView(onContinue: {
+                    showTutorial    = false
+                    showSongPicker  = true
+                })
+                .ignoresSafeArea()
             }
 
             // Song picker (before game starts)
@@ -288,7 +298,7 @@ struct ContentView: View {
                     if gameModeOn {
                         stopGame()
                     } else {
-                        showSongPicker = true
+                        showTutorial = true
                     }
                 } label: {
                     Label(gameModeOn ? "stop tune" : "universe tune",
