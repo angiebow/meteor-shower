@@ -9,8 +9,12 @@
 
 import Foundation
 import Metal
-import AppKit
 import CoreGraphics
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 enum AsciiAtlas {
 
@@ -46,19 +50,19 @@ enum AsciiAtlas {
         ctx.setFillColor(gray: 0, alpha: 1)
         ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
 
+        #if os(macOS)
         let nsCtx = NSGraphicsContext(cgContext: ctx, flipped: false)
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = nsCtx
         defer { NSGraphicsContext.restoreGraphicsState() }
-
-        let font = NSFont.monospacedSystemFont(
-            ofSize: CGFloat(cellSize) * 0.85,
-            weight: .bold
-        )
-        let attrs: [NSAttributedString.Key: Any] = [
-            .font: font,
-            .foregroundColor: NSColor.white
-        ]
+        let font = NSFont.monospacedSystemFont(ofSize: CGFloat(cellSize) * 0.85, weight: .bold)
+        let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.white]
+        #else
+        UIGraphicsPushContext(ctx)
+        defer { UIGraphicsPopContext() }
+        let font = UIFont.monospacedSystemFont(ofSize: CGFloat(cellSize) * 0.85, weight: .bold)
+        let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: UIColor.white]
+        #endif
 
         for (i, ch) in glyphs.enumerated() {
             let s = String(ch) as NSString

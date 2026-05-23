@@ -25,7 +25,9 @@ import Observation
 import OSLog
 import CoreGraphics
 import CoreML
+#if os(macOS)
 import AppKit
+#endif
 
 enum ComputeUnitChoice: String, CaseIterable, Identifiable {
     case ane    // .cpuAndNeuralEngine
@@ -167,7 +169,9 @@ final class DiffusionBenchmark {
         let fm = FileManager.default
         try? fm.createDirectory(at: modelDirectory,
                                 withIntermediateDirectories: true)
+        #if os(macOS)
         NSWorkspace.shared.activateFileViewerSelecting([modelDirectory])
+        #endif
     }
 
     /// Tear down the loaded pipeline and rebuild it under the current

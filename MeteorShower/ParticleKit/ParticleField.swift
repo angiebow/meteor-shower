@@ -236,12 +236,8 @@ public final class ParticleField {
         let n = particleBuffer.length / MemoryLayout<GPUParticle>.stride
         let tew = computePipeline.threadExecutionWidth
         let tg  = MTLSize(width: tew, height: 1, depth: 1)
-        // Round up to full threadgroups; the shader checks bounds.
-        let grid = MTLSize(
-            width: ((n + tew - 1) / tew) * tew,
-            height: 1, depth: 1
-        )
-        enc.dispatchThreads(grid, threadsPerThreadgroup: tg)
+        let numGroups = MTLSize(width: (n + tew - 1) / tew, height: 1, depth: 1)
+        enc.dispatchThreadgroups(numGroups, threadsPerThreadgroup: tg)
         enc.endEncoding()
     }
 

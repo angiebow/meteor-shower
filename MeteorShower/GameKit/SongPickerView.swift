@@ -249,7 +249,11 @@ struct SongPickerView: View {
         let urlString = "mailto:pelangimasita18@gmail.com?subject=\(subject)&body=\(body)"
         if let encoded = urlString.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
            let url = URL(string: encoded) {
+            #if os(macOS)
             NSWorkspace.shared.open(url)
+            #else
+            UIApplication.shared.open(url)
+            #endif
         }
 
         withAnimation { requestSent = true }
@@ -329,7 +333,11 @@ struct SongPickerView: View {
         let urlString = "mailto:pelangimasita18@gmail.com?subject=\(subject)&body=\(body)"
         if let encoded = urlString.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
            let url = URL(string: encoded) {
+            #if os(macOS)
             NSWorkspace.shared.open(url)
+            #else
+            UIApplication.shared.open(url)
+            #endif
         }
 
         withAnimation { feedbackSent = true }

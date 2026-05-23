@@ -103,12 +103,20 @@ nonisolated public final class CameraCapture: NSObject, @unchecked Sendable {
 
     /// Discover candidate capture devices. Continuity Camera is listed first when present.
     public static func availableDevices() -> [CameraDeviceInfo] {
+        #if os(macOS)
         let types: [AVCaptureDevice.DeviceType] = [
             .continuityCamera,
             .external,
             .builtInWideAngleCamera,
             .deskViewCamera
         ]
+        #else
+        let types: [AVCaptureDevice.DeviceType] = [
+            .builtInWideAngleCamera,
+            .builtInUltraWideCamera,
+            .builtInTelephotoCamera
+        ]
+        #endif
         let session = AVCaptureDevice.DiscoverySession(
             deviceTypes: types,
             mediaType: .video,
@@ -192,9 +200,13 @@ nonisolated public final class CameraCapture: NSObject, @unchecked Sendable {
         // If a Continuity Camera shows up and we are currently using something else,
         // auto-switch to it. This is the fix for "iPhone only connects on first launch".
         sessionQueue.async {
+            #if os(macOS)
             guard self.preferContinuityCamera,
                   device.deviceType == .continuityCamera,
                   self.currentInput?.device.deviceType != .continuityCamera else { return }
+            #else
+            guard false else { return } // no auto-switch on iPadOS
+            #endif
             do {
                 try self.configureLocked(preferredDeviceID: device.uniqueID)
                 if !self.session.isRunning { self.session.startRunning() }
@@ -266,9 +278,15 @@ nonisolated public final class CameraCapture: NSObject, @unchecked Sendable {
     }
 
     private func pickDevice(preferredID: String?) -> AVCaptureDevice? {
+        #if os(macOS)
         let types: [AVCaptureDevice.DeviceType] = [
             .continuityCamera, .external, .builtInWideAngleCamera, .deskViewCamera
         ]
+        #else
+        let types: [AVCaptureDevice.DeviceType] = [
+            .builtInWideAngleCamera, .builtInUltraWideCamera, .builtInTelephotoCamera
+        ]
+        #endif
         let discovery = AVCaptureDevice.DiscoverySession(
             deviceTypes: types, mediaType: .video, position: .unspecified
         )
@@ -276,9 +294,11 @@ nonisolated public final class CameraCapture: NSObject, @unchecked Sendable {
            let match = discovery.devices.first(where: { $0.uniqueID == id }) {
             return match
         }
+        #if os(macOS)
         if let cc = discovery.devices.first(where: { $0.deviceType == .continuityCamera }) {
             return cc
         }
+        #endif
         return discovery.devices.first
             ?? AVCaptureDevice.default(for: .video)
     }

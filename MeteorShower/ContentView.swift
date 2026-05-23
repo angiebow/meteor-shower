@@ -15,7 +15,9 @@
 //
 
 import SwiftUI
+#if os(macOS)
 import AppKit
+#endif
 import Combine
 import MusicKit
 
@@ -282,10 +284,12 @@ struct ContentView: View {
                 blobs.tickFlash(now: CFAbsoluteTimeGetCurrent())
             }
         }
+        #if os(macOS)
         // Keyboard: H toggles the HUD for clean recordings.
         .background(KeyHandler { key in
             if key.lowercased() == "h" { showHUD.toggle() }
         })
+        #endif
     }
 
     // MARK: - Top-left status
@@ -810,19 +814,21 @@ struct ContentView: View {
     /// Map a single hue slider into the ASCII shader's two tint colours
     /// (low = darker / more saturated, high = brighter / lighter).
     private func applyAsciiHue(_ hue: Double) {
-        let lowNS  = NSColor(hue: CGFloat(hue), saturation: 0.85,
-                             brightness: 0.95, alpha: 1.0)
-        let highNS = NSColor(hue: CGFloat(hue), saturation: 0.35,
-                             brightness: 1.00, alpha: 1.0)
+        #if os(macOS)
+        let lowNS  = NSColor(hue: CGFloat(hue), saturation: 0.85, brightness: 0.95, alpha: 1.0)
+        let highNS = NSColor(hue: CGFloat(hue), saturation: 0.35, brightness: 1.00, alpha: 1.0)
         if let l = lowNS.usingColorSpace(.deviceRGB),
            let h = highNS.usingColorSpace(.deviceRGB) {
-            session.renderer.asciiColorLow = SIMD3<Float>(
-                Float(l.redComponent), Float(l.greenComponent), Float(l.blueComponent)
-            )
-            session.renderer.asciiColorHigh = SIMD3<Float>(
-                Float(h.redComponent), Float(h.greenComponent), Float(h.blueComponent)
-            )
+            session.renderer.asciiColorLow  = SIMD3<Float>(Float(l.redComponent), Float(l.greenComponent), Float(l.blueComponent))
+            session.renderer.asciiColorHigh = SIMD3<Float>(Float(h.redComponent), Float(h.greenComponent), Float(h.blueComponent))
         }
+        #else
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(hue: CGFloat(hue), saturation: 0.85, brightness: 0.95, alpha: 1).getRed(&r, green: &g, blue: &b, alpha: &a)
+        session.renderer.asciiColorLow  = SIMD3<Float>(Float(r), Float(g), Float(b))
+        UIColor(hue: CGFloat(hue), saturation: 0.35, brightness: 1.00, alpha: 1).getRed(&r, green: &g, blue: &b, alpha: &a)
+        session.renderer.asciiColorHigh = SIMD3<Float>(Float(r), Float(g), Float(b))
+        #endif
     }
 
     @ViewBuilder
@@ -839,13 +845,16 @@ struct ContentView: View {
     }
 
     private func toggleFullscreen() {
+        #if os(macOS)
         guard let window = NSApplication.shared.keyWindow
               ?? NSApplication.shared.windows.first
         else { return }
         window.toggleFullScreen(nil)
+        #endif
     }
 }
 
+#if os(macOS)
 // MARK: - Tiny key-event sink
 
 private struct KeyHandler: NSViewRepresentable {
@@ -876,6 +885,7 @@ private struct KeyHandler: NSViewRepresentable {
         }
     }
 }
+#endif
 
 #Preview {
     ContentView()

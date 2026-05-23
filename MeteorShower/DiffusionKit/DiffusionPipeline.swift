@@ -81,7 +81,13 @@ public actor DiffusionPipeline {
                                 in: .userDomainMask,
                                 appropriateFor: nil,
                                 create: true))
-            ?? fm.homeDirectoryForCurrentUser.appending(path: "Library/Application Support")
+            ?? {
+                #if os(macOS)
+                return fm.homeDirectoryForCurrentUser.appending(path: "Library/Application Support")
+                #else
+                return fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? fm.temporaryDirectory
+                #endif
+            }()
         return base
             .appending(path: "MeteorShower", directoryHint: .isDirectory)
             .appending(path: "Models", directoryHint: .isDirectory)
