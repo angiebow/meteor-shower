@@ -14,9 +14,22 @@
 		4ED05C942FB172FB006B5EB1 /* MeteorShower.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MeteorShower.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		FD0E1A992FC1CCFA00903E89 /* Exceptions for "MeteorShower" folder in "MeteorShower" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 4ED05C932FB172FB006B5EB1 /* MeteorShower */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		4ED05C962FB172FB006B5EB1 /* MeteorShower */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				FD0E1A992FC1CCFA00903E89 /* Exceptions for "MeteorShower" folder in "MeteorShower" target */,
+			);
 			path = MeteorShower;
 			sourceTree = "<group>";
 		};
@@ -273,11 +286,8 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSAppleMusicUsageDescription = "MeteorShower searches Apple Music to generate a tile game from any song in the catalog.";
-				INFOPLIST_KEY_NSCameraUsageDescription = "MeteorShower uses the camera (including your iPhone via Continuity Camera) to generate live AI artwork.";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "MeteorShower listens to ambient sound to modulate the particle field in real time.";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MeteorShower/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -314,11 +324,8 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSAppleMusicUsageDescription = "MeteorShower searches Apple Music to generate a tile game from any song in the catalog.";
-				INFOPLIST_KEY_NSCameraUsageDescription = "MeteorShower uses the camera (including your iPhone via Continuity Camera) to generate live AI artwork.";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "MeteorShower listens to ambient sound to modulate the particle field in real time.";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MeteorShower/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
