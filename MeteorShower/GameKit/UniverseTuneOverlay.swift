@@ -412,11 +412,15 @@ struct UniverseTuneOverlay: View {
     @ViewBuilder
     private var scoreHUD: some View {
         VStack(spacing: 3) {
-            // Song title
-            Text("universe tune")
-                .font(.system(size: 11, weight: .medium, design: .monospaced))
-                .foregroundStyle(.white.opacity(0.45))
-                .tracking(4)
+            // Song title + composer
+            Text(engine.song.title.uppercased())
+                .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.80))
+                .tracking(3)
+            Text(engine.song.composer)
+                .font(.system(size: 9, weight: .regular, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.38))
+                .tracking(1)
 
             // Score
             Text(engine.score.formatted())

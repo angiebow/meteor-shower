@@ -27,22 +27,23 @@ final class SongPreviewController: ObservableObject {
         player = p
         let beatDur = song.beatDuration
 
-        // Preview stream: only play notes in the lane pitch set (melody range).
-        // Skipping out-of-range bass/accompaniment prevents left-hand notes
-        // from overwhelming the melody at equal volume.
-        // Gap-fill tiles are skipped — they're game artifacts, not musical notes;
-        // their source pitches are already present in bgNotes.
+        // Preview stream: lane-range notes only (drops bass octave duplicates).
+        // Real tile events play at their natural duration.
+        // Gap-fill tiles were short bgNotes promoted for gameplay — play them as
+        // a brief pop (0.25 beats) so the beat is audible without sustaining
+        // over the melody that follows (fixes Für Elise E–D#–E pattern).
         let lanePitches = Set(song.laneNotes)
         var stream: [(beat: Double, action: () -> Void)] = []
-        for ev in song.events where ev.beat < 32 && !ev.isGapFill {
+        for ev in song.events where ev.beat < 32 {
             let note = song.laneNotes[ev.lane]
-            let dur  = ev.duration * beatDur
-            stream.append((ev.beat, { p.playMIDI(note, velocity: 70, durationSeconds: dur) }))
+            let dur  = ev.isGapFill ? beatDur * 0.25 : ev.duration * beatDur
+            let vel: UInt8 = ev.isGapFill ? 58 : 70
+            stream.append((ev.beat, { p.playMIDI(note, velocity: vel, durationSeconds: dur) }))
         }
         for bg in song.bgNotes where bg.beat < 32 && lanePitches.contains(bg.midiNote) {
             let note = bg.midiNote
             let dur  = bg.duration * beatDur
-            stream.append((bg.beat, { p.playMIDI(note, velocity: 60, durationSeconds: dur) }))
+            stream.append((bg.beat, { p.playMIDI(note, velocity: 55, durationSeconds: dur) }))
         }
         stream.sort { $0.beat < $1.beat }
 
@@ -111,11 +112,19 @@ struct SongPickerView: View {
                         .padding(.top, 4)
                 }
 
-                // Song cards
-                HStack(spacing: 20) {
-                    songCard(.experience)
-                    songCard(.furElise)
-                    appleMusicCard
+                // Song cards — scrollable so more songs can be added freely
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 16) {
+                        songCard(.experience)
+                        songCard(.furElise)
+                        songCard(.eineKleine)
+                        songCard(.carmen)
+                        songCard(.bolero)
+                        songCard(.williamTell)
+                        songCard(.mountainKing)
+                        appleMusicCard
+                    }
+                    .padding(.horizontal, 4)
                 }
 
                 // Cancel

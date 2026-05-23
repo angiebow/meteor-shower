@@ -212,4 +212,360 @@ struct TileSong {
             return ev.sorted { $0.beat < $1.beat }
         }()
     }
+
+    // -------------------------------------------------------------------------
+    // MARK: "Eine Kleine Nachtmusik" — Wolfgang Amadeus Mozart  (K. 525, 1787)
+    //
+    // Loaded from "Wolfgang Amadeus Mozart - Eine Kleine Nachtmusik 2.mid" at
+    // runtime via MIDILoader.  Falls back to a hand-transcribed opening theme.
+    //
+    // Key: G major.  Lanes: G4(0) A4(1) B4(2) C5(3) D5(4) E5(5) F#5(6) G5(7)
+    // Tempo: 134 BPM (Allegro).  Full song: ~775 beats (≈5.8 min).
+    // -------------------------------------------------------------------------
+    static let eineKleine: TileSong = {
+        let laneNotes: [UInt8] = [67, 69, 71, 72, 74, 76, 78, 79]
+        //                         G4  A4  B4  C5  D5  E5  F#5 G5
+
+        let midi    = MIDILoader.load(resource: "Wolfgang Amadeus Mozart - Eine Kleine Nachtmusik 2",
+                                      laneNotes: laneNotes,
+                                      beatLimit: 9999)
+        let events  = midi?.events  ?? EineKleine.fallback
+        let bgNotes = midi?.bgNotes ?? []
+        let bpm     = midi?.bpm     ?? 134.0
+
+        return TileSong(
+            title: "Eine Kleine Nachtmusik",
+            composer: "Wolfgang Amadeus Mozart",
+            bpm: bpm,
+            events: events,
+            bgNotes: bgNotes,
+            laneNotes: laneNotes,
+            laneColors: [
+                Color(red: 0.10, green: 0.85, blue: 0.45),  // G4  — emerald
+                Color(red: 0.05, green: 0.75, blue: 0.85),  // A4  — teal
+                Color(red: 0.20, green: 0.60, blue: 1.00),  // B4  — sky-blue
+                Color(red: 0.40, green: 0.45, blue: 1.00),  // C5  — cornflower
+                Color(red: 0.55, green: 0.30, blue: 1.00),  // D5  — periwinkle (primary)
+                Color(red: 0.75, green: 0.18, blue: 1.00),  // E5  — violet
+                Color(red: 0.92, green: 0.12, blue: 0.75),  // F#5 — purple-rose
+                Color(red: 1.00, green: 1.00, blue: 1.00),  // G5  — white (octave peak)
+            ]
+        )
+    }()
+
+    // -------------------------------------------------------------------------
+    // MARK: "Carmen Prelude" — Georges Bizet  (1875)
+    //
+    // Loaded from "Georges Bizet - Carmen Prelude.mid" at runtime via MIDILoader.
+    // Falls back to a hand-transcribed opening march if the bundle resource
+    // is missing.
+    //
+    // Key: A major.  Lanes: A4(0) B4(1) C#5(2) D5(3) E5(4) F#5(5) G#5(6) A5(7)
+    // Tempo: 90 BPM (main body after the 115-BPM intro).
+    // Full song: ~352 beats (≈3.9 min).
+    //
+    // The MIDI is a 28-track orchestral arrangement.  The opening march
+    // features rapid repeated A5 eighth-notes (gap-fill tiles give one tile
+    // per beat), then the main theme enters with longer held melody notes.
+    // -------------------------------------------------------------------------
+    static let carmen: TileSong = {
+        let laneNotes: [UInt8] = [69, 71, 73, 74, 76, 78, 80, 81]
+        //                         A4  B4  C#5 D5  E5  F#5 G#5 A5
+
+        let midi    = MIDILoader.load(resource: "Georges Bizet - Carmen Prelude",
+                                      laneNotes: laneNotes,
+                                      beatLimit: 9999)
+        let events  = midi?.events  ?? Carmen.fallback
+        let bgNotes = midi?.bgNotes ?? []
+        let bpm     = midi?.bpm     ?? 90.0
+
+        return TileSong(
+            title: "Carmen Prelude",
+            composer: "Georges Bizet",
+            bpm: bpm,
+            events: events,
+            bgNotes: bgNotes,
+            laneNotes: laneNotes,
+            laneColors: [
+                Color(red: 0.85, green: 0.05, blue: 0.10),  // A4  — crimson
+                Color(red: 1.00, green: 0.22, blue: 0.10),  // B4  — scarlet
+                Color(red: 1.00, green: 0.48, blue: 0.05),  // C#5 — burnt orange
+                Color(red: 1.00, green: 0.72, blue: 0.05),  // D5  — amber gold
+                Color(red: 0.95, green: 0.95, blue: 0.10),  // E5  — bright gold
+                Color(red: 0.45, green: 0.90, blue: 0.25),  // F#5 — lime
+                Color(red: 1.00, green: 0.35, blue: 0.70),  // G#5 — rose pink
+                Color(red: 1.00, green: 1.00, blue: 1.00),  // A5  — white (octave peak)
+            ]
+        )
+    }()
+
+    // -------------------------------------------------------------------------
+    // MARK: "Bolero" — Maurice Ravel  (1928)
+    //
+    // Loaded from "Ravel - Bolero.mid" at runtime via MIDILoader.
+    // Falls back to a hand-transcribed opening of Theme A.
+    //
+    // Key: C major (melody centred on G4).
+    // Lanes: G4(0) A4(1) B4(2) C5(3) D5(4) E5(5) F5(6) G5(7)
+    // Tempo: 72 BPM constant (single tempo throughout the entire piece).
+    // Full song: ~1020 beats (≈14.2 min).
+    //
+    // G4(67) is the most frequent note (4626×) — the repeated melody tone
+    // of Theme A becomes gap-fill tiles that give the player the Bolero pulse.
+    // Sustained melody entrances (C5, D5, …) become real tile events.
+    // -------------------------------------------------------------------------
+    static let bolero: TileSong = {
+        let laneNotes: [UInt8] = [67, 69, 71, 72, 74, 76, 77, 79]
+        //                         G4  A4  B4  C5  D5  E5  F5  G5
+
+        let midi    = MIDILoader.load(resource: "Ravel - Bolero",
+                                      laneNotes: laneNotes,
+                                      beatLimit: 9999)
+        let events  = midi?.events  ?? Bolero.fallback
+        let bgNotes = midi?.bgNotes ?? []
+        let bpm     = midi?.bpm     ?? 72.0
+
+        return TileSong(
+            title: "Bolero",
+            composer: "Maurice Ravel",
+            bpm: bpm,
+            events: events,
+            bgNotes: bgNotes,
+            laneNotes: laneNotes,
+            laneColors: [
+                Color(red: 0.10, green: 0.20, blue: 0.90),  // G4  — midnight blue
+                Color(red: 0.15, green: 0.45, blue: 1.00),  // A4  — royal blue
+                Color(red: 0.45, green: 0.28, blue: 1.00),  // B4  — blue-violet
+                Color(red: 0.65, green: 0.12, blue: 1.00),  // C5  — violet (melody enters)
+                Color(red: 0.88, green: 0.10, blue: 0.88),  // D5  — magenta
+                Color(red: 1.00, green: 0.15, blue: 0.52),  // E5  — deep rose
+                Color(red: 1.00, green: 0.35, blue: 0.12),  // F5  — hot coral
+                Color(red: 1.00, green: 0.60, blue: 0.05),  // G5  — fiery orange (climax)
+            ]
+        )
+    }()
+
+    // -------------------------------------------------------------------------
+    // MARK: "In the Hall of the Mountain King" — Edvard Grieg  (Op. 46, 1876)
+    //
+    // Loaded from "Peer Gynt Suite - In the hall of the Mountain King.mid".
+    // Falls back to a hand-transcribed opening of the creeping theme.
+    //
+    // Key: B minor.  Lanes: B2(0) C#3(1) D3(2) E3(3) F#3(4) G3(5) A3(6) B3(7)
+    // Tempo: accelerates 138 → 260+ BPM (dominant = 260 BPM, the frantic finale).
+    // Full song: ~350 canonical beats (≈1.4 min).
+    //
+    // MIDILoader normalises all timing to the dominant 260 BPM so the game tile
+    // speed stays constant while the real music accelerates beneath it — the
+    // density of gap-fill tiles naturally increases as the tempo climbs.
+    // -------------------------------------------------------------------------
+    static let mountainKing: TileSong = {
+        let laneNotes: [UInt8] = [47, 49, 50, 52, 54, 55, 57, 59]
+        //                         B2  C#3 D3  E3  F#3 G3  A3  B3
+
+        let midi    = MIDILoader.load(resource: "Peer Gynt Suite - In the hall of the Mountain King",
+                                      laneNotes: laneNotes,
+                                      beatLimit: 9999)
+        let events  = midi?.events  ?? MountainKing.fallback
+        let bgNotes = midi?.bgNotes ?? []
+        let bpm     = midi?.bpm     ?? 260.0
+
+        return TileSong(
+            title: "In the Hall of the Mountain King",
+            composer: "Edvard Grieg",
+            bpm: bpm,
+            events: events,
+            bgNotes: bgNotes,
+            laneNotes: laneNotes,
+            laneColors: [
+                Color(red: 0.05, green: 0.38, blue: 0.18),  // B2  — dark forest green
+                Color(red: 0.05, green: 0.52, blue: 0.42),  // C#3 — deep teal
+                Color(red: 0.05, green: 0.65, blue: 0.68),  // D3  — dark cyan
+                Color(red: 0.10, green: 0.52, blue: 1.00),  // E3  — electric blue
+                Color(red: 0.45, green: 0.28, blue: 1.00),  // F#3 — blue-violet
+                Color(red: 0.75, green: 0.12, blue: 0.95),  // G3  — purple
+                Color(red: 1.00, green: 0.22, blue: 0.52),  // A3  — hot pink
+                Color(red: 1.00, green: 0.92, blue: 0.08),  // B3  — panic yellow (climax)
+            ]
+        )
+    }()
+
+    // -------------------------------------------------------------------------
+    // MARK: "William Tell Overture" — Gioachino Rossini  (1829)
+    //
+    // Loaded from "Rossini - Wilhelm-Tell-(Ouverture).mid" at runtime.
+    // Falls back to a hand-transcribed opening of the famous Finale gallop.
+    //
+    // Key: C major (as encoded in MIDI).
+    // Lanes: G4(0) A4(1) C5(2) D5(3) E5(4) F5(5) G5(6) A5(7)
+    // Tempo: 148 BPM (single tempo throughout).
+    // Full song: ~212 beats (≈1.4 min).
+    //
+    // C5(72) and F5(77) are the two most frequent pitches — the tonic and
+    // subdominant of the gallop theme.  A5(81) caps the high phrase endings.
+    // -------------------------------------------------------------------------
+    static let williamTell: TileSong = {
+        let laneNotes: [UInt8] = [67, 69, 72, 74, 76, 77, 79, 81]
+        //                         G4  A4  C5  D5  E5  F5  G5  A5
+
+        let midi    = MIDILoader.load(resource: "Rossini - Wilhelm-Tell-(Ouverture)",
+                                      laneNotes: laneNotes,
+                                      beatLimit: 9999)
+        let events  = midi?.events  ?? WilliamTell.fallback
+        let bgNotes = midi?.bgNotes ?? []
+        let bpm     = midi?.bpm     ?? 148.0
+
+        return TileSong(
+            title: "William Tell Overture",
+            composer: "Gioachino Rossini",
+            bpm: bpm,
+            events: events,
+            bgNotes: bgNotes,
+            laneNotes: laneNotes,
+            laneColors: [
+                Color(red: 0.85, green: 0.08, blue: 0.08),  // G4  — deep crimson
+                Color(red: 1.00, green: 0.28, blue: 0.05),  // A4  — scarlet
+                Color(red: 1.00, green: 0.55, blue: 0.05),  // C5  — flame orange
+                Color(red: 1.00, green: 0.75, blue: 0.05),  // D5  — amber
+                Color(red: 0.98, green: 0.95, blue: 0.15),  // E5  — gold
+                Color(red: 0.65, green: 1.00, blue: 0.20),  // F5  — lime green
+                Color(red: 0.30, green: 0.80, blue: 1.00),  // G5  — sky blue
+                Color(red: 1.00, green: 1.00, blue: 1.00),  // A5  — white (triumph)
+            ]
+        )
+    }()
+
+    private enum WilliamTell {
+        static let fallback: [NoteEvent] = {
+            var ev: [NoteEvent] = []
+            func add(_ beat: Double, _ lane: Int, dur: Double = 0.5) {
+                ev.append(NoteEvent(beat: beat, lane: lane, duration: dur))
+            }
+            // Lanes: G4(0) A4(1) C5(2) D5(3) E5(4) F5(5) G5(6) A5(7)
+            // Finale gallop theme (C major): G–G–G | C–C–C | E–E–E | F | E–D–C
+            add( 0, 0); add( 0.33, 0); add( 0.67, 0)
+            add( 1, 2); add( 1.33, 2); add( 1.67, 2)
+            add( 2, 4); add( 2.33, 4); add( 2.67, 4)
+            add( 3, 5, dur: 0.67)
+            add( 3.67, 4); add( 4, 3); add( 4.5, 2, dur: 1.0)
+            // Phrase 2: G–G–G | A–A–A | C–C–C | F long
+            add( 6, 0); add( 6.33, 0); add( 6.67, 0)
+            add( 7, 1); add( 7.33, 1); add( 7.67, 1)
+            add( 8, 2); add( 8.33, 2); add( 8.67, 2)
+            add( 9, 5, dur: 1.5)
+            // High phrase: A5–G5–F5–E5–F5 climax
+            add(11, 7); add(11.5, 6); add(12, 5); add(12.5, 4)
+            add(13, 5, dur: 1.0)
+            // Repeat of opening gallop
+            add(15, 0); add(15.33, 0); add(15.67, 0)
+            add(16, 2); add(16.33, 2); add(16.67, 2)
+            add(17, 4); add(17.33, 4); add(17.67, 4)
+            add(18, 5, dur: 0.67)
+            add(18.67, 4); add(19, 3); add(19.5, 2, dur: 2.0)
+            return ev.sorted { $0.beat < $1.beat }
+        }()
+    }
+
+    private enum MountainKing {
+        static let fallback: [NoteEvent] = {
+            var ev: [NoteEvent] = []
+            func add(_ beat: Double, _ lane: Int, dur: Double = 0.5) {
+                ev.append(NoteEvent(beat: beat, lane: lane, duration: dur))
+            }
+            // Lanes: B2(0) C#3(1) D3(2) E3(3) F#3(4) G3(5) A3(6) B3(7)
+            // Theme: B–D–E–F# | D–E–C#–E  (×2, then ascending)
+            add( 0, 0); add( 0.5, 2); add( 1, 3); add( 1.5, 4)
+            add( 2, 2); add( 2.5, 3); add( 3, 1); add( 3.5, 3)
+            add( 4, 0); add( 4.5, 2); add( 5, 3); add( 5.5, 4)
+            add( 6, 2); add( 6.5, 3); add( 7, 1); add( 7.5, 3)
+            // Rising phrase
+            add( 8, 0, dur: 1.0)
+            add( 9, 2); add( 9.5, 3); add(10, 4); add(10.5, 5)
+            add(11, 4); add(11.5, 3); add(12, 2); add(12.5, 1)
+            add(13, 0, dur: 1.0)
+            // Higher ascent
+            add(14, 2); add(14.5, 3); add(15, 4); add(15.5, 6)
+            add(16, 4); add(16.5, 3); add(17, 2); add(17.5, 1)
+            add(18, 0, dur: 1.0)
+            // Climax — B3
+            add(20, 7, dur: 2.0)
+            return ev.sorted { $0.beat < $1.beat }
+        }()
+    }
+
+    private enum Bolero {
+        static let fallback: [NoteEvent] = {
+            var ev: [NoteEvent] = []
+            func add(_ beat: Double, _ lane: Int, dur: Double = 0.5) {
+                ev.append(NoteEvent(beat: beat, lane: lane, duration: dur))
+            }
+            // Lanes: G4(0) A4(1) B4(2) C5(3) D5(4) E5(5) F5(6) G5(7)
+            // Intro — repeating G4 pulse (snare + bass), 3/4 at 72 BPM
+            add( 0, 0); add( 1, 0)
+            add( 3, 0); add( 4, 0)
+            // Theme A melody entrance (simplified)
+            add( 6, 3, dur: 1.5)                                // C5 held
+            add( 7.5, 4, dur: 0.5)                              // D5
+            add( 8, 5); add( 8.5, 6); add( 9, 5)               // E5 F5 E5
+            add( 9.5, 4); add(10, 3); add(10.5, 4)             // D5 C5 D5
+            add(11, 5, dur: 1.5)                                // E5 held
+            add(12.5, 3)                                        // C5
+            add(13, 0, dur: 1.0)                                // G4
+            add(14, 0); add(15, 3, dur: 1.5)                   // G4, C5
+            add(16.5, 4); add(17, 5); add(17.5, 6); add(18, 5) // D5 E5 F5 E5
+            add(18.5, 4); add(19, 3, dur: 1.0)                 // D5 C5
+            add(20, 0, dur: 1.0)                                // G4
+            add(21, 3, dur: 2.0)                                // C5 held
+            return ev.sorted { $0.beat < $1.beat }
+        }()
+    }
+
+    private enum Carmen {
+        static let fallback: [NoteEvent] = {
+            var ev: [NoteEvent] = []
+            func add(_ beat: Double, _ lane: Int, dur: Double = 0.5) {
+                ev.append(NoteEvent(beat: beat, lane: lane, duration: dur))
+            }
+            // Lanes: A4(0) B4(1) C#5(2) D5(3) E5(4) F#5(5) G#5(6) A5(7)
+            // March intro: repeated A5 eighth notes
+            add( 0, 7); add( 0.5, 7); add( 1, 7); add( 1.5, 7)
+            add( 2, 7); add( 2.5, 7); add( 3, 7); add( 3.5, 7)
+            add( 4, 7); add( 4.5, 7); add( 5, 7); add( 5.5, 6)  // G#5
+            add( 6, 7); add( 6.5, 7); add( 7, 6); add( 7.5, 7)
+            // Melody entrance: B4 held, then descent
+            add( 8, 1, dur: 1.5)                                  // B4
+            add( 9, 6, dur: 0.5); add( 9.5, 7)                   // G#5 A5
+            add(10, 3, dur: 1.0)                                   // D5
+            add(11, 7); add(11.5, 4)                              // A5 E5
+            add(12, 2, dur: 2.0)                                   // C#5
+            add(14, 7); add(14.5, 7); add(15, 7); add(15.5, 7)
+            return ev.sorted { $0.beat < $1.beat }
+        }()
+    }
+
+    private enum EineKleine {
+        static let fallback: [NoteEvent] = {
+            var ev: [NoteEvent] = []
+            func add(_ beat: Double, _ lane: Int, dur: Double = 0.5) {
+                ev.append(NoteEvent(beat: beat, lane: lane, duration: dur))
+            }
+            // Lanes: G4(0) A4(1) B4(2) C5(3) D5(4) E5(5) F#5(6) G5(7)
+            // Phrase 1: G–G–D–D–E–E–D | B–B–C–C–B–A–G
+            add( 0, 0); add( 0.5, 0); add( 1, 4); add( 1.5, 4)
+            add( 2, 5); add( 2.5, 5); add( 3, 4, dur: 1.0)
+            add( 4, 2); add( 4.5, 2); add( 5, 3); add( 5.5, 3)
+            add( 6, 2); add( 6.5, 1); add( 7, 0, dur: 1.0)
+            // Phrase 2: E–E–F#–F#–G–G | F#–E–D–C–B–A–G
+            add( 8, 5); add( 8.5, 5); add( 9, 6); add( 9.5, 6)
+            add(10, 7); add(10.5, 7); add(11, 6); add(11.5, 5)
+            add(12, 4); add(12.5, 3); add(13, 2); add(13.5, 1)
+            add(14, 0, dur: 2.0)
+            // Reprise Phrase 1
+            add(16, 0); add(16.5, 0); add(17, 4); add(17.5, 4)
+            add(18, 5); add(18.5, 5); add(19, 4, dur: 1.0)
+            add(20, 2); add(20.5, 2); add(21, 3); add(21.5, 3)
+            add(22, 2); add(22.5, 1); add(23, 0, dur: 2.0)
+            return ev.sorted { $0.beat < $1.beat }
+        }()
+    }
 }

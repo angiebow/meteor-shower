@@ -180,16 +180,19 @@ final class TileEngine {
         }
     }
 
-    /// Fire background notes (arpeggios + bass) at their scheduled beat times.
-    /// These play automatically and never spawn tiles.
+    /// Fire background notes at their scheduled beat times.
+    /// Only notes whose pitch is in the lane set play — this drops bass octave
+    /// duplicates from chordal arrangements and keeps only melody-range colour.
     private func playBgNotes() {
+        let lanePitches = Set(song.laneNotes)
         while nextBgIdx < song.bgNotes.count {
             let note    = song.bgNotes[nextBgIdx]
             let absTime = (note.beat + loopOffset) * song.beatDuration
             guard songTime >= absTime else { break }
+            nextBgIdx += 1
+            guard lanePitches.contains(note.midiNote) else { continue }
             let sustain = note.duration * song.beatDuration
             notePlayer.playMIDI(note.midiNote, velocity: 38, durationSeconds: sustain)
-            nextBgIdx += 1
         }
     }
 
