@@ -42,9 +42,13 @@ struct ContentView: View {
     @State private var gameEngine: TileEngine?
     @State private var gameModeOn: Bool = false
     @State private var showTutorial: Bool = true
+    @State private var showTutorialHelp: Bool = false
     @State private var showSongPicker: Bool = false
     @State private var showAppleBrowser: Bool = false
     @State private var activeAppleMusicHandle: AppleMusicHandle? = nil
+    @State private var currentSong: TileSong? = nil
+    @State private var songCompletionHandled: Bool = false
+    @AppStorage("unlockedSongCount") private var unlockedSongCount: Int = 1
     @State private var mirrorEnabled: Bool = true
     @State private var gameTimer = Timer.publish(every: 1.0 / 60.0, on: .main,
                                                  in: .common).autoconnect()
@@ -140,9 +144,36 @@ struct ContentView: View {
                     },
                     onOpenAppleMusic: {
                         showAppleBrowser = true
-                    }
+                    },
+                    unlockedCount: unlockedSongCount
                 )
                 .ignoresSafeArea()
+            }
+
+            // Tutorial shortcut button — top-right when song picker is visible
+            if showSongPicker && !showTutorial && !showTutorialHelp {
+                VStack {
+                    HStack {
+                        Spacer()
+                        Button {
+                            showTutorialHelp = true
+                        } label: {
+                            Image(systemName: "questionmark.circle")
+                                .font(.system(size: 16, weight: .medium))
+                                .foregroundStyle(.white.opacity(0.55))
+                                .padding(12)
+                        }
+                        .buttonStyle(.plain)
+                        .help("How to play")
+                    }
+                    Spacer()
+                }
+            }
+
+            // Tutorial help overlay (shown when ? button is tapped from song picker)
+            if showTutorialHelp {
+                TutorialView(onContinue: { showTutorialHelp = false })
+                    .ignoresSafeArea()
             }
 
             // Apple Music browser (stacks on top of song picker)
@@ -229,6 +260,17 @@ struct ContentView: View {
             if (gameEngine?.isGameOver == true || gameEngine?.isSongComplete == true),
                activeAppleMusicHandle != nil {
                 ApplicationMusicPlayer.shared.stop()
+            }
+            // Unlock the next song when the current one is completed without any misses.
+            if gameEngine?.isSongComplete == true, !songCompletionHandled {
+                songCompletionHandled = true
+                if gameEngine?.totalMisses == 0,
+                   let song = currentSong,
+                   let idx = SongPickerView.progression.firstIndex(where: { $0.title == song.title }),
+                   idx == unlockedSongCount - 1,
+                   unlockedSongCount < SongPickerView.progression.count {
+                    unlockedSongCount += 1
+                }
             }
         }
         // Periodically flash 1–3 negative-camera boxes around random
@@ -727,6 +769,8 @@ struct ContentView: View {
         gameEngine  = engine
         gameModeOn  = true
         showHUD     = false   // press H to peek at HUD during play
+        currentSong = song
+        songCompletionHandled = false
 
         if let handle = song.appleMusicHandle {
             activeAppleMusicHandle = handle
@@ -738,7 +782,7 @@ struct ContentView: View {
         gameEngine?.stop()
         gameEngine  = nil
         gameModeOn  = false
-        showHUD     = true
+        showSongPicker = true
 
         if activeAppleMusicHandle != nil {
             activeAppleMusicHandle = nil

@@ -76,9 +76,17 @@ final class SongPreviewController: ObservableObject {
 // MARK: - View
 
 struct SongPickerView: View {
+
+    // Ordered unlock progression — index 0 is always available.
+    static let progression: [TileSong] = [
+        .experience, .furElise, .eineKleine, .carmen, .bolero, .williamTell, .mountainKing
+    ]
+
     let onSelect: (TileSong) -> Void
     let onCancel: () -> Void
     let onOpenAppleMusic: () -> Void
+    /// Number of songs unlocked (1 = only Experience, 2 = Experience + Für Elise, …)
+    var unlockedCount: Int = 1
 
     @State private var hovered: String? = nil
     @StateObject private var preview = SongPreviewController()
@@ -122,16 +130,18 @@ struct SongPickerView: View {
                 // Song cards — scrollable so more songs can be added freely
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 16) {
-                        songCard(.experience)
-                        songCard(.furElise)
-                        songCard(.eineKleine)
-                        songCard(.carmen)
-                        songCard(.bolero)
-                        songCard(.williamTell)
-                        songCard(.mountainKing)
+                        ForEach(Self.progression.indices, id: \.self) { i in
+                            if i < unlockedCount {
+                                songCard(Self.progression[i])
+                            } else {
+                                let prev = Self.progression[i - 1]
+                                lockedCard(Self.progression[i], hint: prev.title)
+                            }
+                        }
                         appleMusicCard
                     }
                     .padding(.horizontal, 4)
+                    .padding(.vertical, 10)
                 }
 
                 // Song request form
@@ -463,6 +473,52 @@ struct SongPickerView: View {
                 .foregroundStyle(.white.opacity(0.20))
                 .frame(maxWidth: .infinity, alignment: .center)
         }
+    }
+
+    // MARK: - Locked song card
+
+    @ViewBuilder
+    private func lockedCard(_ song: TileSong, hint: String) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(song.title)
+                    .font(.system(size: 20, weight: .bold, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.25))
+                Text(song.composer)
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.18))
+            }
+
+            Divider()
+                .overlay(Color.white.opacity(0.12))
+
+            Spacer()
+
+            VStack(spacing: 10) {
+                Image(systemName: "lock.fill")
+                    .font(.system(size: 28, weight: .light))
+                    .foregroundStyle(.white.opacity(0.22))
+                Text("finish \"\(hint)\"\nwithout missing a tile")
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.22))
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(3)
+            }
+            .frame(maxWidth: .infinity)
+
+            Spacer()
+        }
+        .padding(22)
+        .frame(width: 210, height: 280)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color.white.opacity(0.015))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color.white.opacity(0.10), lineWidth: 1.5)
+        )
     }
 
     // MARK: - Apple Music card
