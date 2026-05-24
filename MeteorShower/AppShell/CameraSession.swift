@@ -7,6 +7,7 @@
 //  user-facing status.
 //
 
+import AVFoundation
 import Foundation
 import CoreVideo
 import Observation
@@ -33,6 +34,7 @@ final class CameraSession {
     private(set) var firstFrameLatencyMS: Double?
     private(set) var activeDeviceName: String?
     private(set) var availableDevices: [CameraDeviceInfo] = []
+    private(set) var cameraPosition: AVCaptureDevice.Position = .front
     private var startedAt: CFAbsoluteTime = 0
     private var deviceRefreshTask: Task<Void, Never>?
 
@@ -108,6 +110,18 @@ final class CameraSession {
         startedAt = CFAbsoluteTimeGetCurrent()
         capture.reconnect(preferredDeviceID: deviceID)
     }
+
+    #if !os(macOS)
+    /// Toggle between front and back camera.
+    func switchCamera() {
+        capture.switchCamera()
+        Task {
+            try? await Task.sleep(for: .milliseconds(150))
+            cameraPosition = capture.currentCameraPosition
+            activeDeviceName = capture.currentDeviceName
+        }
+    }
+    #endif
 
     private func recordFirstFrameIfNeeded() {
         guard firstFrameLatencyMS == nil else { return }

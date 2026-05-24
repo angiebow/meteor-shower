@@ -55,6 +55,9 @@ nonisolated public final class CameraCapture: NSObject, @unchecked Sendable {
     private let output = AVCaptureVideoDataOutput()
     private var currentInput: AVCaptureDeviceInput?
     private var preferContinuityCamera = true
+    #if !os(macOS)
+    private var preferredPosition: AVCaptureDevice.Position = .front
+    #endif
 
     /// Latest-frame continuation. Replaced when `frames()` is called again.
     private var continuation: AsyncStream<CVPixelBuffer>.Continuation?
@@ -190,6 +193,25 @@ nonisolated public final class CameraCapture: NSObject, @unchecked Sendable {
         sessionQueue.sync { currentInput?.device.localizedName }
     }
 
+    /// Position of the currently active capture device.
+    public var currentCameraPosition: AVCaptureDevice.Position {
+        sessionQueue.sync { currentInput?.device.position ?? .unspecified }
+    }
+
+    #if !os(macOS)
+    /// Toggle between front and back camera.
+    public func switchCamera() {
+        sessionQueue.async {
+            self.preferredPosition = self.preferredPosition == .front ? .back : .front
+            do {
+                try self.configureLocked(preferredDeviceID: nil)
+            } catch {
+                self.log.error("switchCamera failed: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+    #endif
+
     // MARK: - Notifications
 
     @objc private func handleDeviceConnected(_ note: Notification) {
@@ -298,9 +320,15 @@ nonisolated public final class CameraCapture: NSObject, @unchecked Sendable {
         if let cc = discovery.devices.first(where: { $0.deviceType == .continuityCamera }) {
             return cc
         }
-        #endif
         return discovery.devices.first
             ?? AVCaptureDevice.default(for: .video)
+        #else
+        if let dev = discovery.devices.first(where: { $0.position == preferredPosition }) {
+            return dev
+        }
+        return discovery.devices.first
+            ?? AVCaptureDevice.default(for: .video)
+        #endif
     }
 }
 

@@ -205,6 +205,27 @@ struct ContentView: View {
                     }
                 }
             }
+
+            // Camera flip button — iOS only, hidden during full-screen overlays
+            #if !os(macOS)
+            if !showTutorial && !showSongPicker && !showAppleBrowser && !gameModeOn {
+                VStack {
+                    Spacer()
+                    HStack {
+                        Spacer()
+                        Button { session.switchCamera() } label: {
+                            Image(systemName: "camera.rotate.fill")
+                                .font(.system(size: 22, weight: .medium))
+                                .foregroundStyle(.white)
+                                .padding(14)
+                                .background(.black.opacity(0.45), in: Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .padding(24)
+                    }
+                }
+            }
+            #endif
         }
         .frame(minWidth: 720, minHeight: 480)
         .background(Color.black)
